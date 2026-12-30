@@ -214,9 +214,9 @@ async function renderDiary() {
       <div>
         <div class="macro-row-head">
           <span>Eiweiß</span>
-          <span><strong>${Math.round(val)}</strong> / ${goal} g</span>
+          <span><strong>${Math.round(val)}</strong> / ${goal} g (${pct}%)</span>
         </div>
-        <div class="macro-blocks">${blocks}<span class="macro-gauge-pct">${pct}%</span></div>
+        <div class="macro-blocks">${blocks}</div>
       </div>
     `;
   };
@@ -226,11 +226,10 @@ async function renderDiary() {
       <div>
         <div class="macro-row-head">
           <span>${label}</span>
-          <span><strong>${Math.round(val)}</strong> / ${goal} g</span>
+          <span><strong>${Math.round(val)}</strong> / ${goal} g (${pct}%)</span>
         </div>
         <div class="macro-gauge">
           <div class="macro-gauge-fill ${extraClass}" style="width:${pct}%;">${innerHtml}</div>
-          <span class="macro-gauge-pct">${pct}%</span>
         </div>
       </div>
     `;
