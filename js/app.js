@@ -749,10 +749,12 @@ let draftCustomIconDataUrl = '';
 function applySavedBranding() {
   const s = getSettings();
   const b = s.branding || {};
+  const uiStyle = b.uiStyle || 'rich';
   const appName = b.appName || 'NutriLens';
   const accent = b.accentColor || '#10b981';
   const iconUrl = b.iconDataUrl || './icons/apple-touch-icon.png';
 
+  document.body.classList.toggle('ui-rich', uiStyle === 'rich');
   document.documentElement.style.setProperty('--accent', accent);
   const brandSpan = document.querySelector('.brand span');
   if (brandSpan) brandSpan.textContent = appName;
@@ -763,6 +765,15 @@ function applySavedBranding() {
   if (themeMeta) themeMeta.setAttribute('content', accent);
   const iconLink = document.getElementById('apple-touch-icon-link');
   if (iconLink) iconLink.setAttribute('href', iconUrl);
+
+  const richBtn = document.getElementById('btn-ui-rich');
+  const classicBtn = document.getElementById('btn-ui-classic');
+  if (richBtn && classicBtn) {
+    richBtn.classList.toggle('btn-primary', uiStyle === 'rich');
+    richBtn.classList.toggle('btn-secondary', uiStyle !== 'rich');
+    classicBtn.classList.toggle('btn-primary', uiStyle !== 'rich');
+    classicBtn.classList.toggle('btn-secondary', uiStyle === 'rich');
+  }
 }
 
 function generateEmojiIconDataUrl(emoji, bgHex) {
@@ -855,9 +866,20 @@ function bindSettings() {
     });
   });
 
+  const setUiStyle = (style) => {
+    const s = getSettings();
+    s.branding = { ...(s.branding || {}), uiStyle: style };
+    saveSettings(s);
+    applySavedBranding();
+    showToast(style === 'rich' ? 'Detailreiches Design aktiviert' : 'Klassisches Design aktiviert');
+  };
+  document.getElementById('btn-ui-rich').addEventListener('click', () => setUiStyle('rich'));
+  document.getElementById('btn-ui-classic').addEventListener('click', () => setUiStyle('classic'));
+
   document.getElementById('btn-save-branding').addEventListener('click', () => {
     const s = getSettings();
     s.branding = {
+      ...(s.branding || {}),
       appName: document.getElementById('input-app-name').value.trim() || 'NutriLens',
       accentColor: document.getElementById('input-accent-color').value || '#10b981',
       iconDataUrl: draftCustomIconDataUrl || ''

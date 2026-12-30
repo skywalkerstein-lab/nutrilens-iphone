@@ -819,3 +819,131 @@ button, input, select, textarea {
 .text-dim { color: var(--text-dim); }
 .small { font-size: 12.5px; }
 .hidden { display: none !important; }
+
+/* =========================================================
+   RICH / STUDIO INTERFACE THEME (body.ui-rich)
+   ========================================================= */
+body.ui-rich {
+  background-image:
+    radial-gradient(circle at 15% -5%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 45%),
+    radial-gradient(circle at 90% 15%, rgba(56, 189, 248, 0.12), transparent 40%);
+  background-attachment: fixed;
+}
+
+body.ui-rich .app-header {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+body.ui-rich .brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+body.ui-rich .date-nav {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+body.ui-rich .card {
+  border-radius: 22px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--surface) 94%, #ffffff 6%),
+    var(--surface)
+  );
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 14px 34px rgba(0, 0, 0, 0.28);
+  padding: 18px;
+}
+
+body.ui-rich .progress-track {
+  height: 10px;
+  background: color-mix(in srgb, var(--surface-3) 80%, transparent);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+body.ui-rich .progress-fill {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+body.ui-rich .chip {
+  background: color-mix(in srgb, var(--surface-2) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  padding: 6px 11px;
+  font-weight: 500;
+}
+
+body.ui-rich .btn-primary {
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #000));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+body.ui-rich .btn-secondary {
+  border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+body.ui-rich .meal-item {
+  border-radius: 18px;
+  padding: 12px 14px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 96%, #ffffff 4%),
+    var(--surface)
+  );
+  border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+body.ui-rich .meal-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+body.ui-rich .tab-bar {
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + var(--safe-bottom));
+  max-width: 576px;
+  margin: 0 auto;
+  border-radius: 24px;
+  padding: 7px 8px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+body.ui-rich .tab-btn.active:not(.scan-tab) {
+  background: var(--accent-soft);
+}
+
+body.ui-rich .tab-btn.scan-tab {
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+body.ui-rich .sheet {
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+body.ui-rich .stat-tile,
+body.ui-rich .nutrient-box,
+body.ui-rich .component-card {
+  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
