@@ -15,7 +15,9 @@ import {
   compressImageFile,
   analyzeFoodPhoto,
   sumItemsNutrients,
-  getDemoAnalysis
+  getDemoAnalysis,
+  lookupLocalFoodPer100g,
+  estimateFoodNutrientsByText
 } from './gemini.js';
 import {
   renderCalorieRing,
@@ -596,7 +598,80 @@ async function savePendingScan() {
 
 /* ---------------- MANUAL ENTRY ---------------- */
 function bindManualForm() {
+  const titleInp = document.getElementById('manual-title');
+  const weightInp = document.getElementById('manual-weight');
+  const hintEl = document.getElementById('manual-autofill-hint');
+  let basePer100g = null;
+
+  const applyPer100g = (per100, sourceLabel) => {
+    basePer100g = per100;
+    const g = Math.max(1, Number(weightInp.value || 100));
+    const f = g / 100;
+    document.getElementById('manual-kcal').value = Math.round(per100.kcal * f);
+    document.getElementById('manual-protein').value = Math.round(per100.p * f * 10) / 10;
+    document.getElementById('manual-carbs').value = Math.round(per100.c * f * 10) / 10;
+    document.getElementById('manual-fat').value = Math.round(per100.f * f * 10) / 10;
+    document.getElementById('manual-fiber').value = Math.round(per100.fib * f * 10) / 10;
+    document.getElementById('manual-sugar').value = Math.round(per100.sug * f * 10) / 10;
+    hintEl.textContent = sourceLabel;
+  };
+
+  titleInp.addEventListener('input', () => {
+    const match = lookupLocalFoodPer100g(titleInp.value);
+    if (match) {
+      applyPer100g(match, 'Automatisch ausgefüllt (Nährwertdatenbank)');
+    } else {
+      basePer100g = null;
+      hintEl.textContent = 'Unbekannte Speise – „Mit KI schätzen“ nutzen oder selbst eintragen.';
+    }
+  });
+
+  weightInp.addEventListener('input', () => {
+    if (basePer100g) {
+      applyPer100g(basePer100g, hintEl.textContent);
+    }
+  });
+
+  document.getElementById('btn-manual-ai-calc').addEventListener('click', async () => {
+    const title = titleInp.value.trim();
+    const grams = Math.max(1, Number(weightInp.value || 100));
+    if (!title) {
+      showToast('Bitte zuerst einen Namen eingeben');
+      return;
+    }
+    const settings = getSettings();
+    if (!settings.apiKey) {
+      showToast('Für KI-Schätzung bitte API-Key in den Einstellungen hinterlegen');
+      return;
+    }
+    hintEl.textContent = 'KI berechnet Nährwerte...';
+    try {
+      const n = await estimateFoodNutrientsByText({
+        title,
+        weightGrams: grams,
+        apiKey: settings.apiKey,
+        model: settings.model || 'gemini-helium'
+      });
+      const factor = 100 / grams;
+      applyPer100g(
+        {
+          kcal: n.calories * factor,
+          p: n.protein * factor,
+          c: n.carbs * factor,
+          f: n.fat * factor,
+          fib: n.fiber * factor,
+          sug: n.sugar * factor
+        },
+        'Automatisch geschätzt (Gemini KI)'
+      );
+    } catch (err) {
+      hintEl.textContent = `Fehler: ${err.message}`;
+    }
+  });
+
   document.getElementById('btn-open-manual').addEventListener('click', () => {
+    basePer100g = null;
+    hintEl.textContent = 'Nährwerte werden bei bekannten Speisen automatisch gefüllt.';
     document.getElementById('manual-meal-type').value = guessMealTypeByTime();
     document.getElementById('sheet-manual').classList.add('open');
   });

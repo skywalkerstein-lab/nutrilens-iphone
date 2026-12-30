@@ -10,7 +10,7 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=17" />
+  <link rel="stylesheet" href="./css/styles.css?v=18" />
 </head>
 <body>
   <header class="app-header">
@@ -517,7 +517,7 @@
       <form id="form-manual">
         <div class="form-group">
           <label class="form-label" for="manual-title">Was hast du gegessen?</label>
-          <input id="manual-title" class="input" type="text" required placeholder="z. B. Haferflocken mit Beeren" />
+          <input id="manual-title" class="input" type="text" required placeholder="z. B. Haferflocken, Banane, Hähnchen" />
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -533,6 +533,10 @@
             <label class="form-label" for="manual-weight">Gewicht (g / ml)</label>
             <input id="manual-weight" class="input" type="number" inputmode="numeric" value="250" />
           </div>
+        </div>
+        <div id="manual-autofill-bar" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <span id="manual-autofill-hint" class="small text-dim">Nährwerte werden bei bekannten Speisen automatisch gefüllt.</span>
+          <button type="button" id="btn-manual-ai-calc" class="btn btn-secondary btn-sm" style="flex-shrink:0;">Mit KI schätzen</button>
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -621,6 +625,6 @@
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=17"></script>
+  <script type="module" src="./js/app.js?v=18"></script>
 </body>
 </html>

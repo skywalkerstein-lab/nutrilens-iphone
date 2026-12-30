@@ -431,3 +431,119 @@ function round1(v) {
 function round2(v) {
   return Math.round(Number(v || 0) * 100) / 100;
 }
+
+const LOCAL_FOODS_PER_100G = [
+  { keys: ['haferflocken', 'hafer', 'oats'], kcal: 372, p: 13.5, c: 58.7, f: 7.0, fib: 10.0, sug: 1.0 },
+  { keys: ['banane'], kcal: 89, p: 1.1, c: 22.8, f: 0.3, fib: 2.6, sug: 12.2 },
+  { keys: ['apfel'], kcal: 52, p: 0.3, c: 13.8, f: 0.2, fib: 2.4, sug: 10.4 },
+  { keys: ['beeren', 'heidelbeeren', 'blaubeeren'], kcal: 57, p: 0.7, c: 14.5, f: 0.3, fib: 2.4, sug: 10.0 },
+  { keys: ['erdbeeren'], kcal: 32, p: 0.7, c: 7.7, f: 0.3, fib: 2.0, sug: 4.9 },
+  { keys: ['hähnchenbrust', 'hähnchen', 'hühnerbrust', 'chicken'], kcal: 165, p: 31.0, c: 0, f: 3.6, fib: 0, sug: 0 },
+  { keys: ['putenbrust', 'pute', 'putensteak'], kcal: 135, p: 29.0, c: 0, f: 1.8, fib: 0, sug: 0 },
+  { keys: ['lachs', 'lachsfilet'], kcal: 208, p: 20.4, c: 0, f: 13.4, fib: 0, sug: 0 },
+  { keys: ['thunfisch'], kcal: 132, p: 28.0, c: 0, f: 1.3, fib: 0, sug: 0 },
+  { keys: ['rinderhack', 'rindfleisch', 'steak', 'rindersteak'], kcal: 215, p: 26.0, c: 0, f: 12.0, fib: 0, sug: 0 },
+  { keys: ['reis', 'basmatireis', 'jasminreis'], kcal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sug: 0.1 },
+  { keys: ['nudeln', 'pasta', 'spaghetti', 'penne'], kcal: 158, p: 5.8, c: 31.0, f: 0.9, fib: 1.8, sug: 0.6 },
+  { keys: ['vollkornbrot', 'roggenvollkornbrot'], kcal: 215, p: 7.5, c: 40.0, f: 1.8, fib: 7.5, sug: 2.5 },
+  { keys: ['toast', 'toastbrot', 'weißbrot'], kcal: 265, p: 8.5, c: 49.0, f: 3.2, fib: 2.7, sug: 4.5 },
+  { keys: ['brötchen', 'semmel'], kcal: 270, p: 8.8, c: 53.0, f: 1.8, fib: 2.8, sug: 2.5 },
+  { keys: ['ei', 'eier', 'rührei', 'spiegelei'], kcal: 155, p: 13.0, c: 1.1, f: 11.0, fib: 0, sug: 1.1 },
+  { keys: ['magerquark', 'quark'], kcal: 67, p: 12.0, c: 4.1, f: 0.3, fib: 0, sug: 4.1 },
+  { keys: ['skyr'], kcal: 63, p: 11.0, c: 4.0, f: 0.2, fib: 0, sug: 4.0 },
+  { keys: ['joghurt', 'naturjoghurt', 'griechischer joghurt'], kcal: 65, p: 4.5, c: 4.7, f: 3.2, fib: 0, sug: 4.7 },
+  { keys: ['körniger frischkäse', 'hüttenkäse'], kcal: 98, p: 12.5, c: 2.7, f: 4.0, fib: 0, sug: 2.7 },
+  { keys: ['frischkäse'], kcal: 240, p: 6.0, c: 3.2, f: 22.0, fib: 0, sug: 3.2 },
+  { keys: ['mozzarella'], kcal: 280, p: 22.0, c: 2.2, f: 21.0, fib: 0, sug: 1.0 },
+  { keys: ['feta', 'schafskäse'], kcal: 264, p: 14.2, c: 4.1, f: 21.3, fib: 0, sug: 4.1 },
+  { keys: ['käse', 'gouda', 'emmental'], kcal: 356, p: 25.0, c: 0.5, f: 28.0, fib: 0, sug: 0.5 },
+  { keys: ['milch', 'vollmilch'], kcal: 64, p: 3.3, c: 4.8, f: 3.5, fib: 0, sug: 4.8 },
+  { keys: ['hafermilch', 'haferdrink'], kcal: 46, p: 1.0, c: 6.8, f: 1.5, fib: 0.8, sug: 4.0 },
+  { keys: ['butter'], kcal: 717, p: 0.8, c: 0.1, f: 81.0, fib: 0, sug: 0.1 },
+  { keys: ['olivenöl', 'öl', 'rapsöl'], kcal: 884, p: 0, c: 0, f: 100, fib: 0, sug: 0 },
+  { keys: ['kartoffeln', 'salzkartoffeln', 'kartoffel'], kcal: 77, p: 2.0, c: 17.0, f: 0.1, fib: 2.2, sug: 0.8 },
+  { keys: ['bratkartoffeln'], kcal: 145, p: 2.5, c: 21.0, f: 5.5, fib: 2.2, sug: 1.0 },
+  { keys: ['süßkartoffel', 'süßkartoffeln'], kcal: 86, p: 1.6, c: 20.1, f: 0.1, fib: 3.0, sug: 4.2 },
+  { keys: ['pommes'], kcal: 290, p: 3.5, c: 38.0, f: 14.0, fib: 3.5, sug: 0.5 },
+  { keys: ['brokkoli'], kcal: 34, p: 2.8, c: 6.6, f: 0.4, fib: 2.6, sug: 1.7 },
+  { keys: ['avocado'], kcal: 160, p: 2.0, c: 8.5, f: 14.7, fib: 6.7, sug: 0.7 },
+  { keys: ['tomate', 'tomaten'], kcal: 18, p: 0.9, c: 3.9, f: 0.2, fib: 1.2, sug: 2.6 },
+  { keys: ['gurke', 'salatgurke'], kcal: 15, p: 0.7, c: 3.6, f: 0.1, fib: 0.5, sug: 1.7 },
+  { keys: ['paprika'], kcal: 31, p: 1.0, c: 6.0, f: 0.3, fib: 2.1, sug: 4.2 },
+  { keys: ['salat', 'blattsalat'], kcal: 15, p: 1.4, c: 2.8, f: 0.2, fib: 1.3, sug: 0.8 },
+  { keys: ['tofu'], kcal: 144, p: 15.5, c: 2.8, f: 8.0, fib: 2.3, sug: 0.6 },
+  { keys: ['linsen'], kcal: 116, p: 9.0, c: 20.1, f: 0.4, fib: 7.9, sug: 1.8 },
+  { keys: ['kichererbsen'], kcal: 164, p: 8.9, c: 27.4, f: 2.6, fib: 7.6, sug: 4.8 },
+  { keys: ['quinoa'], kcal: 120, p: 4.4, c: 21.3, f: 1.9, fib: 2.8, sug: 0.9 },
+  { keys: ['erdnussbutter', 'erdnussmus'], kcal: 588, p: 25.0, c: 20.0, f: 50.0, fib: 6.0, sug: 9.0 },
+  { keys: ['mandeln', 'walnüsse', 'nüsse', 'cashews'], kcal: 600, p: 20.0, c: 18.0, f: 52.0, fib: 9.0, sug: 4.0 },
+  { keys: ['proteinshake', 'whey', 'proteinpulver'], kcal: 380, p: 78.0, c: 6.0, f: 4.5, fib: 1.0, sug: 4.0 },
+  { keys: ['schokolade', 'vollmilchschokolade'], kcal: 535, p: 7.6, c: 59.0, f: 30.0, fib: 3.4, sug: 51.0 },
+  { keys: ['honig'], kcal: 304, p: 0.3, c: 82.4, f: 0, fib: 0.2, sug: 82.1 },
+  { keys: ['pizza'], kcal: 266, p: 11.0, c: 33.0, f: 10.0, fib: 2.3, sug: 3.6 },
+  { keys: ['döner', 'kebab'], kcal: 215, p: 13.0, c: 20.0, f: 9.0, fib: 2.0, sug: 2.5 },
+  { keys: ['burger'], kcal: 250, p: 13.5, c: 24.0, f: 11.0, fib: 1.5, sug: 4.5 },
+  { keys: ['cappuccino'], kcal: 42, p: 2.2, c: 3.3, f: 2.2, fib: 0, sug: 3.3 },
+  { keys: ['orangensaft', 'apfelsaft'], kcal: 45, p: 0.7, c: 10.4, f: 0.2, fib: 0.2, sug: 8.5 }
+];
+
+export function lookupLocalFoodPer100g(title) {
+  const q = String(title || '').trim().toLowerCase();
+  if (q.length < 2) return null;
+  let best = null;
+  for (const item of LOCAL_FOODS_PER_100G) {
+    for (const k of item.keys) {
+      if (q === k) return item;
+      if (q.includes(k) || k.includes(q)) {
+        if (!best) best = item;
+      }
+    }
+  }
+  return best;
+}
+
+export async function estimateFoodNutrientsByText({ title, weightGrams, apiKey, model = 'gemini-helium' }) {
+  if (!apiKey || !apiKey.trim()) {
+    throw new Error('NO_API_KEY');
+  }
+  const prompt = `Berechne realistische Nährwerte für genau ${weightGrams} g/ml von "${title}". Antworte exakt im JSON-Schema.`;
+  const schema = {
+    type: 'object',
+    properties: {
+      calories: { type: 'number' },
+      protein: { type: 'number' },
+      carbs: { type: 'number' },
+      fat: { type: 'number' },
+      fiber: { type: 'number' },
+      sugar: { type: 'number' }
+    },
+    required: ['calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar']
+  };
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey.trim() },
+    body: JSON.stringify({
+      model: model === 'gemini-4-neon' ? 'gemini-helium' : model,
+      store: false,
+      input: [{ type: 'text', text: prompt }],
+      generation_config: { thinking_level: 'low' },
+      response_format: { type: 'text', mime_type: 'application/json', schema }
+    })
+  });
+  if (!res.ok) throw new Error(`API Fehler (${res.status})`);
+  const data = await res.json();
+  const rawText = (data.outputs || [])
+    .filter((o) => o.type === 'text' && typeof o.text === 'string')
+    .map((o) => o.text)
+    .join('\n')
+    .trim();
+  const parsed = JSON.parse(rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+  return {
+    calories: Math.round(Number(parsed.calories || 0)),
+    protein: round1(parsed.protein),
+    carbs: round1(parsed.carbs),
+    fat: round1(parsed.fat),
+    fiber: round1(parsed.fiber),
+    sugar: round1(parsed.sugar)
+  };
+}
