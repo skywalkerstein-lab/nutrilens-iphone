@@ -10,7 +10,7 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=11" />
+  <link rel="stylesheet" href="./css/styles.css?v=12" />
 </head>
 <body>
   <header class="app-header">
@@ -316,19 +316,14 @@
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:10px;">🤖 Auf Android installieren (App / APK)</h2>
+          <h2 class="card-title" style="margin-bottom:10px;">🤖 Auf Android installieren (APK)</h2>
           <p class="small text-dim" style="margin-top:0;">
-            <strong>Direkt als App:</strong> Öffne diese Seite auf Android in <strong>Chrome</strong> → Menü (⋮) → <strong>„App installieren“</strong>.
+            Lade die fertige Android-App direkt als <strong>.apk</strong> herunter und installiere sie auf deinem Android-Handy (oder nutze in Chrome Menü ⋮ → „App installieren“).
           </p>
-          <p class="small text-dim">
-            <strong>Als echte .apk-Datei herunterladen:</strong> Kopiere die App-URL und erstelle über PWABuilder per Klick eine signierte Android-APK:
-          </p>
-          <div class="grid-2">
-            <button type="button" id="btn-copy-app-url" class="btn btn-secondary btn-sm">📋 App-URL kopieren</button>
-            <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">
-              📦 APK erstellen
-            </a>
-          </div>
+          <a href="https://github.com/skywalkerstein-lab/nutrilens-iphone/releases/latest/download/nutrilens.apk"
+             class="btn btn-primary" style="width:100%; text-decoration:none;">
+            ⬇️ Android APK herunterladen (.apk)
+          </a>
         </div>
 
         <div class="card">
@@ -535,6 +530,6 @@
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=11"></script>
+  <script type="module" src="./js/app.js?v=12"></script>
 </body>
 </html>

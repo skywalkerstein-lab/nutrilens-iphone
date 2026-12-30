@@ -1106,7 +1106,7 @@ function bindSettings() {
     }
   });
 
-  document.getElementById('btn-copy-app-url').addEventListener('click', async () => {
+  document.getElementById('btn-copy-app-url')?.addEventListener('click', async () => {
     const url = window.location.origin + window.location.pathname;
     try {
       await navigator.clipboard.writeText(url);

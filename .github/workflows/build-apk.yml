@@ -1,0 +1,51 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-src/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Copy app icon
+        run: |
+          mkdir -p android-src/app/src/main/res/mipmap-xxxhdpi
+          cp icons/icon-192.png android-src/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+      - name: Setup Gradle & Build APK
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Assemble Release APK
+        working-directory: android-src
+        run: gradle assembleRelease
+
+      - name: Sign APK
+        run: |
+          keytool -genkeypair -v -keystore release.keystore -alias nutrilens -keyalg RSA -keysize 2048 -validity 10000 -storepass nutrilens123 -keypass nutrilens123 -dname "CN=NutriLens,O=NutriLens,C=DE"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -p -f 4 android-src/app/build/outputs/apk/release/app-release-unsigned.apk nutrilens-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-pass pass:nutrilens123 --key-pass pass:nutrilens123 --out nutrilens.apk nutrilens-aligned.apk
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: NutriLens Android APK
+          files: nutrilens.apk
+          make_latest: true
