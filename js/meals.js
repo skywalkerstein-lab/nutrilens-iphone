@@ -3,6 +3,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_skyr_bowl',
     mealType: 'breakfast',
+    diet: 'vegetarian',
+    hearty: false,
     title: 'Skyr-Protein-Bowl mit Beeren & Haferflocken',
     prepMinutes: 5,
     weightGrams: 380,
@@ -20,6 +22,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_ruehrei_vollkorn',
     mealType: 'breakfast',
+    diet: 'vegetarian',
+    hearty: true,
     title: 'Rührei (3 Eier) mit Avocado-Vollkornbrot',
     prepMinutes: 10,
     weightGrams: 290,
@@ -35,8 +39,48 @@ export const MEAL_CATALOG = [
     recipeQuery: 'Rührei Avocado Vollkornbrot'
   },
   {
+    id: 'rec_bauernfruehstueck',
+    mealType: 'breakfast',
+    diet: 'omnivore',
+    hearty: true,
+    title: 'Deftiges Rührei mit Kartoffeln & Putenschinken',
+    prepMinutes: 15,
+    weightGrams: 360,
+    calories: 520,
+    protein: 35,
+    carbs: 40,
+    fat: 22,
+    fiber: 5,
+    sugar: 3,
+    salt: 1.8,
+    tags: ['Deftig', 'High Protein'],
+    tiktokQuery: 'bauernfrühstück high protein rezept',
+    recipeQuery: 'Bauernfrühstück Putenschinken'
+  },
+  {
+    id: 'rec_tofu_scramble',
+    mealType: 'breakfast',
+    diet: 'vegan',
+    hearty: true,
+    title: 'Deftiges Tofu-Rührei mit Spinat & Vollkorntoast',
+    prepMinutes: 12,
+    weightGrams: 330,
+    calories: 440,
+    protein: 28,
+    carbs: 36,
+    fat: 19,
+    fiber: 9,
+    sugar: 3,
+    salt: 1.3,
+    tags: ['Vegan', 'Deftig'],
+    tiktokQuery: 'tofu scramble frühstück rezept',
+    recipeQuery: 'Tofu Rührei Spinat Vollkorntoast'
+  },
+  {
     id: 'rec_overnight_oats',
     mealType: 'breakfast',
+    diet: 'vegan',
+    hearty: false,
     title: 'Protein Overnight Oats mit Chiasamen',
     prepMinutes: 5,
     weightGrams: 340,
@@ -47,13 +91,15 @@ export const MEAL_CATALOG = [
     fiber: 11,
     sugar: 9,
     salt: 0.2,
-    tags: ['Ballaststoffe', 'Meal Prep'],
+    tags: ['Vegan', 'Ballaststoffe'],
     tiktokQuery: 'protein overnight oats chia rezept',
     recipeQuery: 'Protein Overnight Oats Chiasamen'
   },
   {
     id: 'rec_quark_pfannkuchen',
     mealType: 'breakfast',
+    diet: 'vegetarian',
+    hearty: false,
     title: 'Magerquark-Protein-Pancakes',
     prepMinutes: 12,
     weightGrams: 300,
@@ -71,6 +117,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_lachs_bagel',
     mealType: 'breakfast',
+    diet: 'omnivore',
+    hearty: false,
     title: 'Vollkorn-Toast mit Räucherlachs & Frischkäse',
     prepMinutes: 6,
     weightGrams: 230,
@@ -88,8 +136,105 @@ export const MEAL_CATALOG = [
 
   // MITTAGESSEN
   {
+    id: 'rec_bolognese_vollkorn',
+    mealType: 'lunch',
+    diet: 'omnivore',
+    hearty: true,
+    title: 'Deftige Rinder-Bolognese mit Vollkorn-Spaghetti',
+    prepMinutes: 25,
+    weightGrams: 520,
+    calories: 690,
+    protein: 46,
+    carbs: 72,
+    fat: 21,
+    fiber: 10,
+    sugar: 9,
+    salt: 1.9,
+    tags: ['Deftig', 'High Protein'],
+    tiktokQuery: 'high protein bolognese rezept',
+    recipeQuery: 'Rinder Bolognese Vollkorn Spaghetti'
+  },
+  {
+    id: 'rec_rindergulasch',
+    mealType: 'lunch',
+    diet: 'omnivore',
+    hearty: true,
+    title: 'Deftiges Rindergulasch mit Salzkartoffeln',
+    prepMinutes: 35,
+    weightGrams: 540,
+    calories: 660,
+    protein: 48,
+    carbs: 58,
+    fat: 22,
+    fiber: 7,
+    sugar: 6,
+    salt: 2.1,
+    tags: ['Deftig', 'Klassiker'],
+    tiktokQuery: 'rindergulasch kartoffeln rezept',
+    recipeQuery: 'Rindergulasch Kartoffeln'
+  },
+  {
+    id: 'rec_chili_sin_carne',
+    mealType: 'lunch',
+    diet: 'vegan',
+    hearty: true,
+    title: 'Deftiges Chili sin Carne mit Kidneybohnen & Reis',
+    prepMinutes: 25,
+    weightGrams: 520,
+    calories: 620,
+    protein: 30,
+    carbs: 92,
+    fat: 11,
+    fiber: 18,
+    sugar: 8,
+    salt: 1.7,
+    tags: ['Vegan', 'Deftig', 'Ballaststoffe'],
+    tiktokQuery: 'chili sin carne protein rezept',
+    recipeQuery: 'Chili sin Carne Kidneybohnen Reis'
+  },
+  {
+    id: 'rec_linsen_eintopf',
+    mealType: 'lunch',
+    diet: 'vegan',
+    hearty: true,
+    title: 'Deftiger Linsen-Kartoffel-Eintopf',
+    prepMinutes: 30,
+    weightGrams: 550,
+    calories: 560,
+    protein: 28,
+    carbs: 82,
+    fat: 10,
+    fiber: 17,
+    sugar: 6,
+    salt: 1.8,
+    tags: ['Vegan', 'Deftig'],
+    tiktokQuery: 'linseneintopf kartoffeln rezept',
+    recipeQuery: 'Linsen Kartoffel Eintopf Vegan'
+  },
+  {
+    id: 'rec_kaesespaetzle_protein',
+    mealType: 'lunch',
+    diet: 'vegetarian',
+    hearty: true,
+    title: 'Deftige Protein-Käsespätzle mit Röstzwiebeln',
+    prepMinutes: 20,
+    weightGrams: 460,
+    calories: 680,
+    protein: 42,
+    carbs: 66,
+    fat: 25,
+    fiber: 6,
+    sugar: 5,
+    salt: 2.0,
+    tags: ['Vegetarisch', 'Deftig'],
+    tiktokQuery: 'high protein käsespätzle rezept',
+    recipeQuery: 'Protein Käsespätzle Skyr Bergkäse'
+  },
+  {
     id: 'rec_chicken_rice_bowl',
     mealType: 'lunch',
+    diet: 'omnivore',
+    hearty: false,
     title: 'Hähnchen-Teriyaki Bowl mit Reis & Edamame',
     prepMinutes: 20,
     weightGrams: 480,
@@ -107,6 +252,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_lachs_quinoa',
     mealType: 'lunch',
+    diet: 'omnivore',
+    hearty: false,
     title: 'Lachsfilet mit Quinoa & Brokkoli',
     prepMinutes: 20,
     weightGrams: 470,
@@ -124,6 +271,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_linsen_curry',
     mealType: 'lunch',
+    diet: 'vegan',
+    hearty: true,
     title: 'Rotes Linsen-Kokos-Curry mit Basmatireis',
     prepMinutes: 25,
     weightGrams: 500,
@@ -134,13 +283,15 @@ export const MEAL_CATALOG = [
     fiber: 14,
     sugar: 7,
     salt: 1.5,
-    tags: ['Vegetarisch', 'Ballaststoffe'],
+    tags: ['Vegan', 'Ballaststoffe'],
     tiktokQuery: 'rotes linsen curry rezept',
     recipeQuery: 'Rotes Linsen Curry Kokosmilch'
   },
   {
     id: 'rec_thunfisch_wrap',
     mealType: 'lunch',
+    diet: 'omnivore',
+    hearty: false,
     title: 'High-Protein Thunfisch-Vollkorn-Wraps',
     prepMinutes: 10,
     weightGrams: 360,
@@ -158,6 +309,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_rindersteak_suesskartoffel',
     mealType: 'lunch',
+    diet: 'omnivore',
+    hearty: true,
     title: 'Rinderhüftsteak mit Süßkartoffel & grünen Bohnen',
     prepMinutes: 22,
     weightGrams: 460,
@@ -168,15 +321,74 @@ export const MEAL_CATALOG = [
     fiber: 9,
     sugar: 7,
     salt: 1.1,
-    tags: ['Eisen', 'High Protein'],
+    tags: ['Deftig', 'High Protein'],
     tiktokQuery: 'steak süßkartoffel grüne bohnen rezept',
     recipeQuery: 'Rindersteak Süßkartoffel Bohnen'
   },
 
   // ABENDESSEN
   {
+    id: 'rec_bratkartoffeln_putensteak',
+    mealType: 'dinner',
+    diet: 'omnivore',
+    hearty: true,
+    title: 'Putensteak mit knusprigen Bratkartoffeln & Kräuterquark',
+    prepMinutes: 25,
+    weightGrams: 500,
+    calories: 640,
+    protein: 52,
+    carbs: 54,
+    fat: 20,
+    fiber: 6,
+    sugar: 4,
+    salt: 1.8,
+    tags: ['Deftig', 'High Protein'],
+    tiktokQuery: 'putensteak bratkartoffeln kräuterquark rezept',
+    recipeQuery: 'Putensteak Bratkartoffeln Kräuterquark'
+  },
+  {
+    id: 'rec_soja_geschnetzeltes',
+    mealType: 'dinner',
+    diet: 'vegan',
+    hearty: true,
+    title: 'Deftiges Soja-Geschnetzeltes in Pilzrahmsauce mit Reis',
+    prepMinutes: 22,
+    weightGrams: 480,
+    calories: 590,
+    protein: 39,
+    carbs: 64,
+    fat: 17,
+    fiber: 10,
+    sugar: 5,
+    salt: 1.7,
+    tags: ['Vegan', 'Deftig', 'High Protein'],
+    tiktokQuery: 'veganes geschnetzeltes pilzrahm rezept',
+    recipeQuery: 'Soja Geschnetzeltes Pilzrahmsauce'
+  },
+  {
+    id: 'rec_gefuellte_paprika_feta',
+    mealType: 'dinner',
+    diet: 'vegetarian',
+    hearty: true,
+    title: 'Überbackene Paprika mit Quinoa, Bohnen & Feta',
+    prepMinutes: 30,
+    weightGrams: 470,
+    calories: 560,
+    protein: 31,
+    carbs: 56,
+    fat: 22,
+    fiber: 12,
+    sugar: 8,
+    salt: 1.6,
+    tags: ['Vegetarisch', 'Deftig'],
+    tiktokQuery: 'gefüllte paprika quinoa feta rezept',
+    recipeQuery: 'Gefüllte Paprika Quinoa Feta'
+  },
+  {
     id: 'rec_haehnchen_gemuese_pfanne',
     mealType: 'dinner',
+    diet: 'omnivore',
+    hearty: false,
     title: 'High-Protein Hähnchen-Gemüse-Pfanne (Low Carb)',
     prepMinutes: 18,
     weightGrams: 440,
@@ -194,6 +406,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_mozzarella_puten_salat',
     mealType: 'dinner',
+    diet: 'omnivore',
+    hearty: false,
     title: 'Bunter Putenbrust-Salat mit Mozzarella & Kernen',
     prepMinutes: 12,
     weightGrams: 420,
@@ -211,6 +425,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_feta_tomaten_pasta',
     mealType: 'dinner',
+    diet: 'vegetarian',
+    hearty: true,
     title: 'Kichererbsen-Pasta mit Ofen-Feta & Spinat',
     prepMinutes: 25,
     weightGrams: 430,
@@ -221,13 +437,15 @@ export const MEAL_CATALOG = [
     fiber: 13,
     sugar: 7,
     salt: 1.6,
-    tags: ['Vegetarisch', 'Ballaststoffe'],
+    tags: ['Vegetarisch', 'Deftig'],
     tiktokQuery: 'baked feta pasta kichererbsen protein rezept',
     recipeQuery: 'Kichererbsen Pasta Feta Spinat'
   },
   {
     id: 'rec_garnelen_zucchini',
     mealType: 'dinner',
+    diet: 'omnivore',
+    hearty: false,
     title: 'Knoblauch-Garnelen mit Zucchini-Nudeln & Parmesan',
     prepMinutes: 15,
     weightGrams: 380,
@@ -245,6 +463,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_tofu_brokkoli_erdnuss',
     mealType: 'dinner',
+    diet: 'vegan',
+    hearty: true,
     title: 'Knuspriger Tofu mit Brokkoli & Erdnuss-Limetten-Soße',
     prepMinutes: 20,
     weightGrams: 430,
@@ -264,6 +484,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_huettenkaese_apfel',
     mealType: 'snack',
+    diet: 'vegetarian',
+    hearty: false,
     title: 'Körniger Frischkäse mit Apfel, Zimt & Walnüssen',
     prepMinutes: 3,
     weightGrams: 260,
@@ -281,6 +503,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_edamame_meersalz',
     mealType: 'snack',
+    diet: 'vegan',
+    hearty: true,
     title: 'Gedämpfte Edamame mit Meersalz & Chili',
     prepMinutes: 6,
     weightGrams: 200,
@@ -298,6 +522,8 @@ export const MEAL_CATALOG = [
   {
     id: 'rec_protein_shake_banane',
     mealType: 'snack',
+    diet: 'vegetarian',
+    hearty: false,
     title: 'Cremiger Protein-Shake mit Banane & Erdnussmus',
     prepMinutes: 3,
     weightGrams: 380,
@@ -313,8 +539,29 @@ export const MEAL_CATALOG = [
     recipeQuery: 'Protein Shake Banane Erdnussmus'
   },
   {
+    id: 'rec_hummus_vollkornbrot',
+    mealType: 'snack',
+    diet: 'vegan',
+    hearty: true,
+    title: 'Deftiges Vollkornbrot mit Hummus & gerösteten Kichererbsen',
+    prepMinutes: 5,
+    weightGrams: 240,
+    calories: 340,
+    protein: 15,
+    carbs: 44,
+    fat: 11,
+    fiber: 10,
+    sugar: 3,
+    salt: 1.1,
+    tags: ['Vegan', 'Deftig'],
+    tiktokQuery: 'hummus vollkorntoast kichererbsen snack',
+    recipeQuery: 'Hummus Vollkornbrot Kichererbsen'
+  },
+  {
     id: 'rec_skyr_gurke_dip',
     mealType: 'snack',
+    diet: 'vegetarian',
+    hearty: false,
     title: 'Gemüsesticks mit Kräuter-Skyr-Dip',
     prepMinutes: 5,
     weightGrams: 300,
@@ -339,14 +586,22 @@ export function getSuggestedMealTypeNow() {
   return 'dinner';
 }
 
-export function rankMealsForRemainingNutrients(mealType, remaining) {
+export function rankMealsForRemainingNutrients(mealType, remaining, dietFilter = 'all') {
   const remKcal = Math.max(0, remaining.calories);
   const remP = Math.max(0, remaining.protein);
   const remC = Math.max(0, remaining.carbs);
   const remF = Math.max(0, remaining.fat);
   const remFib = Math.max(0, remaining.fiber);
 
-  const candidates = MEAL_CATALOG.filter((m) => m.mealType === mealType);
+  let candidates = MEAL_CATALOG.filter((m) => m.mealType === mealType);
+  if (dietFilter === 'vegetarian') {
+    candidates = candidates.filter((m) => m.diet === 'vegetarian' || m.diet === 'vegan');
+  } else if (dietFilter === 'vegan') {
+    candidates = candidates.filter((m) => m.diet === 'vegan');
+  } else if (dietFilter === 'hearty') {
+    const heartyOnly = candidates.filter((m) => m.hearty);
+    if (heartyOnly.length > 0) candidates = heartyOnly;
+  }
 
   return candidates
     .map((m) => {

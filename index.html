@@ -10,7 +10,7 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=15" />
+  <link rel="stylesheet" href="./css/styles.css?v=16" />
 </head>
 <body>
   <header class="app-header">
@@ -44,14 +44,29 @@
       <div id="daily-summary-card" class="card"></div>
 
       <div id="water-card" class="card water-card">
-        <div>
-          <div class="card-title">Wasser</div>
-          <div id="water-text" class="small text-dim">0 / 2500 ml</div>
+        <div class="water-head">
+          <div>
+            <div class="card-title">Wasser</div>
+            <div id="water-text" class="small text-dim">0 / 2500 ml</div>
+          </div>
+          <div class="water-actions">
+            <button id="btn-water-minus" class="btn btn-secondary btn-sm">−250</button>
+            <button id="btn-water-250" class="btn btn-secondary btn-sm">+250 ml</button>
+            <button id="btn-water-500" class="btn btn-primary btn-sm">+500 ml</button>
+          </div>
         </div>
-        <div class="water-actions">
-          <button id="btn-water-minus" class="btn btn-secondary btn-sm">−250</button>
-          <button id="btn-water-250" class="btn btn-secondary btn-sm">+250 ml</button>
-          <button id="btn-water-500" class="btn btn-primary btn-sm">+500 ml</button>
+        <div class="water-battery-wrap" aria-label="Wasser-Füllstand">
+          <div class="water-battery">
+            <div id="water-battery-fill" class="water-battery-fill">
+              <span class="water-bubble b1"></span>
+              <span class="water-bubble b2"></span>
+              <span class="water-bubble b3"></span>
+              <span class="water-bubble b4"></span>
+              <span class="water-bubble b5"></span>
+            </div>
+            <div id="water-battery-pct" class="water-battery-pct">0%</div>
+          </div>
+          <div class="water-battery-cap"></div>
         </div>
       </div>
 
@@ -76,6 +91,15 @@
           <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="lunch">Mittagessen</button>
           <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="dinner">Abendessen</button>
           <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="snack">Snack</button>
+        </div>
+        <div class="card-title-row" style="margin:12px 0 8px;">
+          <h2 class="card-title">Ernährungsweise</h2>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="meals-diet-pills">
+          <button type="button" class="btn btn-sm btn-primary diet-filter-btn" data-diet="all">Alle</button>
+          <button type="button" class="btn btn-sm btn-secondary diet-filter-btn" data-diet="hearty">Deftig</button>
+          <button type="button" class="btn btn-sm btn-secondary diet-filter-btn" data-diet="vegetarian">Vegetarisch</button>
+          <button type="button" class="btn btn-sm btn-secondary diet-filter-btn" data-diet="vegan">Vegan</button>
         </div>
       </div>
       <div id="meals-suggestions-list" class="cards-stack"></div>
@@ -547,6 +571,6 @@
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=15"></script>
+  <script type="module" src="./js/app.js?v=16"></script>
 </body>
 </html>

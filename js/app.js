@@ -40,6 +40,7 @@ let currentDateKey = toDateKey(new Date());
 let activeView = 'diary';
 let analyticsDays = 7;
 let mealFilterType = 'auto';
+let mealDietFilter = 'all';
 let pendingScan = null;
 let pendingBaseItems = null;
 let lastDeletedMeal = null;
@@ -161,7 +162,13 @@ function bindWaterControls() {
 function renderWater() {
   const settings = getSettings();
   const ml = getWaterForDate(currentDateKey);
-  document.getElementById('water-text').textContent = `${ml} / ${settings.goals.waterMl} ml`;
+  const goal = Math.max(1, settings.goals.waterMl || 2500);
+  const pct = Math.min(100, Math.round((ml / goal) * 100));
+  document.getElementById('water-text').textContent = `${ml} / ${goal} ml`;
+  const fillEl = document.getElementById('water-battery-fill');
+  const pctEl = document.getElementById('water-battery-pct');
+  if (fillEl) fillEl.style.width = `${pct}%`;
+  if (pctEl) pctEl.textContent = `${pct}%`;
 }
 
 /* ---------------- DIARY RENDERING ---------------- */
@@ -191,7 +198,22 @@ async function renderDiary() {
   );
 
   const g = settings.goals;
-  const macroBar = (label, val, goal, color) => {
+  const proteinBlocks = (val, goal) => {
+    const filledCount = Math.min(10, Math.round((val / Math.max(1, goal)) * 10));
+    const blocks = Array.from({ length: 10 }, (_, i) =>
+      `<span class="macro-block ${i < filledCount ? 'filled' : ''}"></span>`
+    ).join('');
+    return `
+      <div>
+        <div class="macro-row-head">
+          <span>Eiweiß</span>
+          <span><strong>${Math.round(val)}</strong> / ${goal} g</span>
+        </div>
+        <div class="macro-blocks">${blocks}</div>
+      </div>
+    `;
+  };
+  const macroBar = (label, val, goal, extraClass) => {
     const pct = Math.min(100, Math.round((val / Math.max(1, goal)) * 100));
     return `
       <div>
@@ -200,7 +222,7 @@ async function renderDiary() {
           <span><strong>${Math.round(val)}</strong> / ${goal} g</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" style="width:${pct}%; background:${color};"></div>
+          <div class="progress-fill ${extraClass}" style="width:${pct}%;"></div>
         </div>
       </div>
     `;
@@ -210,10 +232,10 @@ async function renderDiary() {
     <div class="hero-summary">
       ${renderCalorieRing(totals.calories, g.calories)}
       <div class="macro-bars">
-        ${macroBar('Eiweiß', totals.protein, g.protein, 'var(--protein)')}
-        ${macroBar('Kohlenhydrate', totals.carbs, g.carbs, 'var(--carbs)')}
-        ${macroBar('Fett', totals.fat, g.fat, 'var(--fat)')}
-        ${macroBar('Ballaststoffe', totals.fiber, g.fiber, 'var(--fiber)')}
+        ${proteinBlocks(totals.protein, g.protein)}
+        ${macroBar('Kohlenhydrate', totals.carbs, g.carbs, 'carbs-energy')}
+        ${macroBar('Fett', totals.fat, g.fat, 'fat-gloss')}
+        ${macroBar('Ballaststoffe', totals.fiber, g.fiber, 'fiber-nature')}
       </div>
     </div>
     <div class="micro-chips">
@@ -725,7 +747,17 @@ async function renderMealsView() {
     };
   });
 
-  const ranked = rankMealsForRemainingNutrients(activeType, remaining);
+  document.querySelectorAll('.diet-filter-btn').forEach((btn) => {
+    const isSelected = btn.dataset.diet === mealDietFilter;
+    btn.classList.toggle('btn-primary', isSelected);
+    btn.classList.toggle('btn-secondary', !isSelected);
+    btn.onclick = async () => {
+      mealDietFilter = btn.dataset.diet;
+      await renderMealsView();
+    };
+  });
+
+  const ranked = rankMealsForRemainingNutrients(activeType, remaining, mealDietFilter);
   const listEl = document.getElementById('meals-suggestions-list');
 
   listEl.innerHTML = ranked
