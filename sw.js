@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nutrilens-v9';
+const CACHE_NAME = 'nutrilens-v10';
 const ASSETS = [
   './',
   './index.html',

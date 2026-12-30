@@ -10,7 +10,7 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=9" />
+  <link rel="stylesheet" href="./css/styles.css?v=10" />
 </head>
 <body>
   <header class="app-header">
@@ -73,7 +73,7 @@
           <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="snack">🍎 Snack</button>
         </div>
       </div>
-      <div id="meals-suggestions-list" class="view-section"></div>
+      <div id="meals-suggestions-list" class="cards-stack"></div>
     </section>
 
     <!-- VIEW 2: ANALYSE & TRENDS -->
@@ -119,133 +119,184 @@
       </div>
     </section>
 
-    <!-- VIEW 3: EINSTELLUNGEN -->
+    <!-- VIEW 3: PROFIL & UNTERMENÜ EINSTELLUNGEN -->
     <section id="view-settings" class="view-section hidden">
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:8px;">✨ Interface-Stil</h2>
-        <p class="small text-dim" style="margin-top:0;">
-          Wechsle jederzeit zwischen vier Designs – inklusive iOS Liquid Glass &amp; Yazio-Stil.
-        </p>
-        <div class="grid-2">
-          <button type="button" id="btn-ui-rich" class="btn btn-primary btn-sm">✨ Studio</button>
-          <button type="button" id="btn-ui-glass" class="btn btn-secondary btn-sm">🔮 Liquid Glass</button>
-          <button type="button" id="btn-ui-yazio" class="btn btn-secondary btn-sm">🌿 Frisch &amp; Bunt</button>
-          <button type="button" id="btn-ui-classic" class="btn btn-secondary btn-sm">🧼 Klassisch</button>
+      <!-- Hauptansicht: Profil -->
+      <div id="profile-main-pane" class="cards-stack">
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+            <img id="profile-avatar-preview" src="./icons/apple-touch-icon.png" alt="Profilbild"
+              style="width:70px; height:70px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);" />
+            <div style="flex:1;">
+              <h2 class="card-title" style="margin:0 0 6px;">Mein Profil</h2>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                📷 Profilbild wählen
+                <input id="input-profile-avatar" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="profile-name">Name</label>
+              <input id="profile-name" class="input" type="text" placeholder="Dein Name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profile-age">Alter</label>
+              <input id="profile-age" class="input" type="number" inputmode="numeric" placeholder="25" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profile-height">Größe (cm)</label>
+              <input id="profile-height" class="input" type="number" inputmode="numeric" placeholder="175" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profile-weight">Gewicht (kg)</label>
+              <input id="profile-weight" class="input" type="number" step="0.1" inputmode="decimal" placeholder="72" />
+            </div>
+          </div>
+          <button id="btn-save-profile" class="btn btn-primary" style="width:100%;">Persönliche Daten speichern</button>
         </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:12px;">🎯 Tagesziele</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="goal-calories">Kalorien (kcal)</label>
+              <input id="goal-calories" class="input" type="number" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="goal-protein">Eiweiß (g)</label>
+              <input id="goal-protein" class="input" type="number" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="goal-carbs">Kohlenhydrate (g)</label>
+              <input id="goal-carbs" class="input" type="number" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="goal-fat">Fett (g)</label>
+              <input id="goal-fat" class="input" type="number" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="goal-fiber">Ballaststoffe (g)</label>
+              <input id="goal-fiber" class="input" type="number" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="goal-water">Wasser (ml)</label>
+              <input id="goal-water" class="input" type="number" inputmode="numeric" />
+            </div>
+          </div>
+          <button id="btn-save-goals" class="btn btn-primary" style="width:100%;">Ziele speichern</button>
+        </div>
+
+        <button id="btn-open-subsettings" type="button" class="card" style="display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; cursor:pointer;">
+          <div>
+            <div class="card-title">⚙️ Einstellungen</div>
+            <div class="small text-dim">Design, KI-API-Key, App-Icon &amp; Backup</div>
+          </div>
+          <span style="font-size:18px;">›</span>
+        </button>
       </div>
 
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:10px;">🤖 KI-Fotoanalyse (Gemini API)</h2>
-        <p class="small text-dim" style="margin-top:0;">
-          Dein API-Schlüssel wird ausschließlich lokal auf deinem iPhone gespeichert. Kostenlosen Schlüssel erstellen unter:
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);">aistudio.google.com/apikey</a>
-        </p>
-        <div class="form-group">
-          <label class="form-label" for="input-api-key">Gemini API-Schlüssel</label>
-          <input id="input-api-key" class="input" type="password" placeholder="AIza..." autocomplete="off" />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="select-model">KI-Modell</label>
-          <select id="select-model" class="select">
-            <option value="gemini-helium">Gemini Helium (Schnell & präzise, empfohlen)</option>
-            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultraschnell & stabil)</option>
-            <option value="gemini-4-neon">Gemini 4 Neon (Maximale Genauigkeit)</option>
-          </select>
-        </div>
-        <button id="btn-save-api" class="btn btn-primary" style="width:100%;">KI-Einstellungen speichern</button>
-      </div>
+      <!-- Unterpunkt: Einstellungen -->
+      <div id="profile-subsettings-pane" class="cards-stack hidden">
+        <button id="btn-back-to-profile" type="button" class="btn btn-secondary" style="justify-content:flex-start;">
+          ‹ Zurück zum Profil
+        </button>
 
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:12px;">🎯 Tagesziele</h2>
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="goal-calories">Kalorien (kcal)</label>
-            <input id="goal-calories" class="input" type="number" inputmode="numeric" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="goal-protein">Eiweiß (g)</label>
-            <input id="goal-protein" class="input" type="number" inputmode="numeric" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="goal-carbs">Kohlenhydrate (g)</label>
-            <input id="goal-carbs" class="input" type="number" inputmode="numeric" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="goal-fat">Fett (g)</label>
-            <input id="goal-fat" class="input" type="number" inputmode="numeric" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="goal-fiber">Ballaststoffe (g)</label>
-            <input id="goal-fiber" class="input" type="number" inputmode="numeric" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="goal-water">Wasser (ml)</label>
-            <input id="goal-water" class="input" type="number" inputmode="numeric" />
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:8px;">✨ Interface-Stil</h2>
+          <p class="small text-dim" style="margin-top:0;">
+            Wechsle jederzeit zwischen vier Designs – inklusive iOS Liquid Glass &amp; Yazio-Stil.
+          </p>
+          <div class="grid-2">
+            <button type="button" id="btn-ui-rich" class="btn btn-primary btn-sm">✨ Studio</button>
+            <button type="button" id="btn-ui-glass" class="btn btn-secondary btn-sm">🔮 Liquid Glass</button>
+            <button type="button" id="btn-ui-yazio" class="btn btn-secondary btn-sm">🌿 Frisch &amp; Bunt</button>
+            <button type="button" id="btn-ui-classic" class="btn btn-secondary btn-sm">🧼 Klassisch</button>
           </div>
         </div>
-        <button id="btn-save-goals" class="btn btn-primary" style="width:100%;">Ziele speichern</button>
-      </div>
 
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:10px;">🎨 Eigenes App-Icon & Design</h2>
-        <p class="small text-dim" style="margin-top:0;">
-          Gestalte dein eigenes iPhone Home-Bildschirm-Icon. Nach dem Speichern einfach in Safari über „Zum Home-Bildschirm“ hinzufügen.
-        </p>
-        <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
-          <img id="custom-icon-preview" src="./icons/apple-touch-icon.png" alt="App Icon Vorschau"
-            style="width:68px; height:68px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
-          <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
-            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-              🖼️ Eigenes Bild wählen
-              <input id="input-custom-icon" type="file" accept="image/*" class="hidden" />
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:10px;">🤖 KI-Fotoanalyse (Gemini API)</h2>
+          <p class="small text-dim" style="margin-top:0;">
+            Dein API-Schlüssel wird ausschließlich lokal auf deinem iPhone gespeichert. Kostenlosen Schlüssel erstellen unter:
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);">aistudio.google.com/apikey</a>
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="input-api-key">Gemini API-Schlüssel</label>
+            <input id="input-api-key" class="input" type="password" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="select-model">KI-Modell</label>
+            <select id="select-model" class="select">
+              <option value="gemini-helium">Gemini Helium (Schnell &amp; präzise, empfohlen)</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultraschnell &amp; stabil)</option>
+              <option value="gemini-4-neon">Gemini 4 Neon (Maximale Genauigkeit)</option>
+            </select>
+          </div>
+          <button id="btn-save-api" class="btn btn-primary" style="width:100%;">KI-Einstellungen speichern</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:10px;">🎨 Eigenes App-Icon &amp; Design</h2>
+          <p class="small text-dim" style="margin-top:0;">
+            Gestalte dein eigenes iPhone Home-Bildschirm-Icon. Nach dem Speichern einfach in Safari über „Zum Home-Bildschirm“ hinzufügen.
+          </p>
+          <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
+            <img id="custom-icon-preview" src="./icons/apple-touch-icon.png" alt="App Icon Vorschau"
+              style="width:68px; height:68px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                🖼️ Eigenes Bild wählen
+                <input id="input-custom-icon" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btn-reset-icon" type="button" class="btn btn-secondary btn-sm">Standard-Icon</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="input-app-name">App-Name</label>
+              <input id="input-app-name" class="input" type="text" placeholder="NutriLens" maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-accent-color">Akzentfarbe</label>
+              <input id="input-accent-color" class="input" type="color" value="#10b981" style="height:44px; padding:4px;" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Oder Emoji-Icon generieren</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥗">🥗</button>
+              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥑">🥑</button>
+              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍎">🍎</button>
+              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🔥">🔥</button>
+              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="💪">💪</button>
+              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍽️">🍽️</button>
+            </div>
+          </div>
+          <button id="btn-save-branding" class="btn btn-primary" style="width:100%;">Icon &amp; Design anwenden</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:10px;">📱 Auf dem iPhone installieren</h2>
+          <ol class="small text-dim" style="padding-left:18px; margin:0; display:flex; flex-direction:column; gap:6px;">
+            <li>Öffne diese Seite in <strong>Safari</strong> auf deinem iPhone.</li>
+            <li>Tippe unten in der Mitte auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
+            <li>Wähle <strong>„Zum Home-Bildschirm“</strong> und tippe auf <strong>Hinzufügen</strong>.</li>
+            <li>Danach läuft NutriLens im Vollbild wie eine native iPhone-App — inklusive Kamera-Zugriff und lokalem Speicher.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:10px;">💾 Backup &amp; Daten</h2>
+          <div class="grid-2">
+            <button id="btn-export-json" class="btn btn-secondary">Export (JSON)</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              Import (JSON)
+              <input id="input-import-json" type="file" accept="application/json" class="hidden" />
             </label>
-            <button id="btn-reset-icon" type="button" class="btn btn-secondary btn-sm">Standard-Icon</button>
           </div>
+          <button id="btn-clear-all" class="btn btn-danger" style="width:100%; margin-top:10px;">Alle Einträge löschen</button>
         </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="input-app-name">App-Name</label>
-            <input id="input-app-name" class="input" type="text" placeholder="NutriLens" maxlength="20" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="input-accent-color">Akzentfarbe</label>
-            <input id="input-accent-color" class="input" type="color" value="#10b981" style="height:44px; padding:4px;" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Oder Emoji-Icon generieren</label>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥗">🥗</button>
-            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥑">🥑</button>
-            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍎">🍎</button>
-            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🔥">🔥</button>
-            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="💪">💪</button>
-            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍽️">🍽️</button>
-          </div>
-        </div>
-        <button id="btn-save-branding" class="btn btn-primary" style="width:100%;">Icon & Design anwenden</button>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:10px;">📱 Auf dem iPhone installieren</h2>
-        <ol class="small text-dim" style="padding-left:18px; margin:0; display:flex; flex-direction:column; gap:6px;">
-          <li>Öffne diese Seite in <strong>Safari</strong> auf deinem iPhone.</li>
-          <li>Tippe unten in der Mitte auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
-          <li>Wähle <strong>„Zum Home-Bildschirm“</strong> und tippe auf <strong>Hinzufügen</strong>.</li>
-          <li>Danach läuft NutriLens im Vollbild wie eine native iPhone-App — inklusive Kamera-Zugriff und lokalem Speicher.</li>
-        </ol>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:10px;">💾 Backup & Daten</h2>
-        <div class="grid-2">
-          <button id="btn-export-json" class="btn btn-secondary">Export (JSON)</button>
-          <label class="btn btn-secondary" style="cursor:pointer;">
-            Import (JSON)
-            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
-          </label>
-        </div>
-        <button id="btn-clear-all" class="btn btn-danger" style="width:100%; margin-top:10px;">Alle Einträge löschen</button>
       </div>
     </section>
   </main>
@@ -268,8 +319,8 @@
       <span class="tab-icon">📊</span>
       <span>Übersicht</span>
     </button>
-    <button class="tab-btn" data-view="settings">
-      <span class="tab-icon">⚙️</span>
+    <button class="tab-btn" data-view="settings" id="tab-profile-btn">
+      <span class="tab-icon" id="tab-profile-icon">👤</span>
       <span>Profil</span>
     </button>
   </nav>
@@ -439,6 +490,6 @@
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=9"></script>
+  <script type="module" src="./js/app.js?v=10"></script>
 </body>
 </html>

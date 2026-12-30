@@ -163,10 +163,20 @@ button, input, select, textarea {
   gap: 16px;
 }
 
-.view-section {
+.view-section,
+.cards-stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.tab-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid currentColor;
+  display: block;
 }
 
 .card {

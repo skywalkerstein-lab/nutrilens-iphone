@@ -920,6 +920,14 @@ function applySavedBranding() {
   const iconLink = document.getElementById('apple-touch-icon-link');
   if (iconLink) iconLink.setAttribute('href', iconUrl);
 
+  const prof = s.profile || {};
+  const tabIconEl = document.getElementById('tab-profile-icon');
+  if (tabIconEl) {
+    tabIconEl.innerHTML = prof.avatarDataUrl
+      ? `<img src="${prof.avatarDataUrl}" class="tab-avatar" alt="Profil" />`
+      : '👤';
+  }
+
   const styleMap = {
     rich: document.getElementById('btn-ui-rich'),
     glass: document.getElementById('btn-ui-glass'),
@@ -974,6 +982,17 @@ function cropImageToIconDataUrl(file) {
 function loadSettingsForm() {
   const s = getSettings();
   const b = s.branding || {};
+  const prof = s.profile || {};
+
+  document.getElementById('profile-main-pane').classList.remove('hidden');
+  document.getElementById('profile-subsettings-pane').classList.add('hidden');
+
+  document.getElementById('profile-avatar-preview').src = prof.avatarDataUrl || './icons/apple-touch-icon.png';
+  document.getElementById('profile-name').value = prof.name || '';
+  document.getElementById('profile-age').value = prof.age || '';
+  document.getElementById('profile-height').value = prof.height || '';
+  document.getElementById('profile-weight').value = prof.weight || '';
+
   document.getElementById('input-api-key').value = s.apiKey || '';
   document.getElementById('select-model').value = s.model || 'gemini-helium';
   document.getElementById('goal-calories').value = s.goals.calories;
@@ -990,6 +1009,45 @@ function loadSettingsForm() {
 }
 
 function bindSettings() {
+  document.getElementById('btn-open-subsettings').addEventListener('click', () => {
+    document.getElementById('profile-main-pane').classList.add('hidden');
+    document.getElementById('profile-subsettings-pane').classList.remove('hidden');
+  });
+  document.getElementById('btn-back-to-profile').addEventListener('click', () => {
+    document.getElementById('profile-subsettings-pane').classList.add('hidden');
+    document.getElementById('profile-main-pane').classList.remove('hidden');
+  });
+
+  document.getElementById('input-profile-avatar').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const avatarDataUrl = await cropImageToIconDataUrl(file);
+      const s = getSettings();
+      s.profile = { ...(s.profile || {}), avatarDataUrl };
+      saveSettings(s);
+      document.getElementById('profile-avatar-preview').src = avatarDataUrl;
+      applySavedBranding();
+      showToast('Profilbild aktualisiert');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  document.getElementById('btn-save-profile').addEventListener('click', () => {
+    const s = getSettings();
+    s.profile = {
+      ...(s.profile || {}),
+      name: document.getElementById('profile-name').value.trim(),
+      age: document.getElementById('profile-age').value.trim(),
+      height: document.getElementById('profile-height').value.trim(),
+      weight: document.getElementById('profile-weight').value.trim()
+    };
+    saveSettings(s);
+    showToast('Persönliche Daten gespeichert');
+  });
+
   document.getElementById('btn-save-api').addEventListener('click', () => {
     const s = getSettings();
     s.apiKey = document.getElementById('input-api-key').value.trim();
