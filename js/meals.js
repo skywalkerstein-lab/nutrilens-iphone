@@ -374,7 +374,7 @@ export function buildRecipeLinks(meal) {
   const qYoutube = encodeURIComponent(`${meal.recipeQuery || meal.title} rezept`);
   const qChefkoch = encodeURIComponent(meal.recipeQuery || meal.title);
   return {
-    tiktok: `https://www.tiktok.com/search?q=${qTikTok}`,
+    tiktok: `https://www.tiktok.com/search/video?q=${qTikTok}`,
     youtube: `https://www.youtube.com/results?search_query=${qYoutube}`,
     chefkoch: `https://www.chefkoch.de/rs/s0/${qChefkoch}/Rezepte.html`
   };

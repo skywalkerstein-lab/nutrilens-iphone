@@ -905,6 +905,9 @@ function applySavedBranding() {
   document.body.classList.toggle('ui-glass', uiStyle === 'glass');
   document.body.classList.toggle('ui-clear-glass', uiStyle === 'clear_glass');
   document.body.classList.toggle('ui-yazio', uiStyle === 'yazio');
+  document.body.classList.toggle('ui-sunset', uiStyle === 'sunset');
+  document.body.classList.toggle('ui-neon', uiStyle === 'neon');
+  document.body.classList.toggle('ui-minimal', uiStyle === 'minimal');
   document.documentElement.style.setProperty('--accent', accent);
   const brandSpan = document.querySelector('.brand span');
   if (brandSpan) brandSpan.textContent = appName;
@@ -920,8 +923,14 @@ function applySavedBranding() {
         : uiStyle === 'glass'
           ? '#dff0ff'
           : uiStyle === 'clear_glass'
-            ? '#e8edf4'
-            : accent
+            ? '#d4dce7'
+            : uiStyle === 'sunset'
+              ? '#24101c'
+              : uiStyle === 'neon'
+                ? '#05070e'
+                : uiStyle === 'minimal'
+                  ? '#f5f1ea'
+                  : accent
     );
   }
   const iconLink = document.getElementById('apple-touch-icon-link');
@@ -940,6 +949,9 @@ function applySavedBranding() {
     glass: document.getElementById('btn-ui-glass'),
     clear_glass: document.getElementById('btn-ui-clear-glass'),
     yazio: document.getElementById('btn-ui-yazio'),
+    sunset: document.getElementById('btn-ui-sunset'),
+    neon: document.getElementById('btn-ui-neon'),
+    minimal: document.getElementById('btn-ui-minimal'),
     classic: document.getElementById('btn-ui-classic')
   };
   for (const [key, btn] of Object.entries(styleMap)) {
@@ -1167,6 +1179,9 @@ function bindSettings() {
       glass: 'Liquid Glass Design aktiviert',
       clear_glass: 'Clear Glass Design aktiviert',
       yazio: 'Frisch & Bunt Design aktiviert',
+      sunset: 'Sunset Glow Design aktiviert',
+      neon: 'Cyber Neon Design aktiviert',
+      minimal: 'Minimal Warm Design aktiviert',
       classic: 'Klassisches Design aktiviert'
     };
     showToast(labels[style] || 'Design aktiviert');
@@ -1175,6 +1190,9 @@ function bindSettings() {
   document.getElementById('btn-ui-glass').addEventListener('click', () => setUiStyle('glass'));
   document.getElementById('btn-ui-clear-glass').addEventListener('click', () => setUiStyle('clear_glass'));
   document.getElementById('btn-ui-yazio').addEventListener('click', () => setUiStyle('yazio'));
+  document.getElementById('btn-ui-sunset').addEventListener('click', () => setUiStyle('sunset'));
+  document.getElementById('btn-ui-neon').addEventListener('click', () => setUiStyle('neon'));
+  document.getElementById('btn-ui-minimal').addEventListener('click', () => setUiStyle('minimal'));
   document.getElementById('btn-ui-classic').addEventListener('click', () => setUiStyle('classic'));
 
   document.getElementById('btn-save-branding').addEventListener('click', () => {

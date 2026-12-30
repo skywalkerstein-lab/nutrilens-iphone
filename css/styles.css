@@ -1221,36 +1221,36 @@ body.ui-glass .tab-btn.scan-tab {
    CLEAR MONOCHROME LIQUID GLASS THEME (body.ui-clear-glass)
    ========================================================= */
 body.ui-clear-glass {
-  --bg: #e8edf4;
-  --surface: rgba(255, 255, 255, 0.14);
-  --surface-2: rgba(255, 255, 255, 0.2);
-  --surface-3: rgba(15, 23, 42, 0.1);
-  --border: rgba(255, 255, 255, 0.85);
+  --bg: #d4dce7;
+  --surface: rgba(255, 255, 255, 0.34);
+  --surface-2: rgba(255, 255, 255, 0.44);
+  --surface-3: rgba(15, 23, 42, 0.13);
+  --border: rgba(255, 255, 255, 0.92);
   --text: #0f172a;
-  --text-dim: rgba(15, 23, 42, 0.72);
-  --text-muted: rgba(15, 23, 42, 0.52);
+  --text-dim: rgba(15, 23, 42, 0.78);
+  --text-muted: rgba(15, 23, 42, 0.56);
   --accent: #1e293b;
-  --accent-soft: rgba(30, 41, 59, 0.12);
+  --accent-soft: rgba(30, 41, 59, 0.14);
   --protein: #334155;
   --carbs: #475569;
   --fat: #64748b;
   --fiber: #0f172a;
-  --shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+  --shadow: 0 12px 30px rgba(15, 23, 42, 0.13);
   background:
-    radial-gradient(circle at 20% 12%, rgba(255, 255, 255, 0.9), transparent 48%),
-    radial-gradient(circle at 82% 80%, rgba(148, 163, 184, 0.35), transparent 50%),
-    linear-gradient(160deg, #dde4ee 0%, #eef2f7 50%, #d5dee9 100%);
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.85), transparent 45%),
+    radial-gradient(circle at 82% 80%, rgba(100, 116, 139, 0.36), transparent 50%),
+    linear-gradient(160deg, #c7d2e0 0%, #e1e8f0 50%, #bfcadd 100%);
   background-attachment: fixed;
 }
 
 body.ui-clear-glass .app-header {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
-  backdrop-filter: blur(12px) saturate(130%);
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.24));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    inset 0 -1px 1px rgba(15, 23, 42, 0.06),
-    0 6px 20px rgba(15, 23, 42, 0.06);
+    inset 0 -1px 1px rgba(15, 23, 42, 0.08),
+    0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
 body.ui-clear-glass .brand-badge {
@@ -1265,18 +1265,19 @@ body.ui-clear-glass .meal-item,
 body.ui-clear-glass .sheet {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.05) 50%,
-    rgba(255, 255, 255, 0.14) 100%
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.20) 52%,
+    rgba(255, 255, 255, 0.34) 100%
   );
-  backdrop-filter: blur(12px) saturate(130%);
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
-  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
     inset 0 2px 2px rgba(255, 255, 255, 0.95),
-    inset 1px 0 1px rgba(255, 255, 255, 0.65),
-    inset -1px -1.5px 2px rgba(15, 23, 42, 0.09),
-    0 10px 28px rgba(15, 23, 42, 0.09);
+    inset 1px 0 1px rgba(255, 255, 255, 0.7),
+    inset -1px -1.5px 2px rgba(15, 23, 42, 0.10),
+    0 12px 30px rgba(15, 23, 42, 0.12);
 }
 
 body.ui-clear-glass .card {
@@ -1353,4 +1354,115 @@ body.ui-clear-glass .tab-btn.scan-tab {
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
     0 8px 20px rgba(15, 23, 42, 0.22);
+}
+
+/* =========================================================
+   SUNSET GLOW THEME (body.ui-sunset)
+   ========================================================= */
+body.ui-sunset {
+  --bg: #24101c;
+  --surface: rgba(45, 20, 34, 0.78);
+  --surface-2: rgba(68, 30, 50, 0.72);
+  --surface-3: rgba(96, 44, 70, 0.72);
+  --border: rgba(255, 196, 168, 0.18);
+  --text: #fff5f0;
+  --text-dim: #f3c6b6;
+  --text-muted: #c99284;
+  --accent: #ff6b4a;
+  --accent-soft: rgba(255, 107, 74, 0.22);
+  --protein: #ffb703;
+  --carbs: #fb7185;
+  --fat: #f472b6;
+  --fiber: #fb923c;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 107, 74, 0.36), transparent 45%),
+    radial-gradient(circle at 90% 25%, rgba(251, 113, 133, 0.32), transparent 45%),
+    linear-gradient(170deg, #1f0d18 0%, #2d1222 55%, #190c18 100%);
+  background-attachment: fixed;
+}
+
+body.ui-sunset .card,
+body.ui-sunset .meal-item {
+  border-radius: 22px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+body.ui-sunset .btn-primary,
+body.ui-sunset .tab-btn.scan-tab {
+  background: linear-gradient(135deg, #ff6b4a, #f43f5e);
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
+}
+
+/* =========================================================
+   CYBER NEON THEME (body.ui-neon)
+   ========================================================= */
+body.ui-neon {
+  --bg: #05070e;
+  --surface: #0b1020;
+  --surface-2: #121a33;
+  --surface-3: #1c284d;
+  --border: rgba(0, 245, 212, 0.25);
+  --text: #eef6ff;
+  --text-dim: #9ab3d6;
+  --text-muted: #5d7499;
+  --accent: #00f5d4;
+  --accent-soft: rgba(0, 245, 212, 0.16);
+  --protein: #00bbf9;
+  --carbs: #fee440;
+  --fat: #f15bb5;
+  --fiber: #9b5de5;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(0, 245, 212, 0.14), transparent 42%),
+    radial-gradient(circle at 90% 80%, rgba(241, 91, 181, 0.16), transparent 45%),
+    #05070e;
+}
+
+body.ui-neon .card,
+body.ui-neon .meal-item {
+  border-radius: 18px;
+  box-shadow: 0 0 22px rgba(0, 245, 212, 0.07);
+}
+
+body.ui-neon .btn-primary {
+  background: linear-gradient(135deg, #00f5d4, #00bbf9);
+  color: #041018;
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.35);
+}
+
+body.ui-neon .tab-btn.scan-tab {
+  background: linear-gradient(135deg, #f15bb5, #9b5de5);
+  box-shadow: 0 0 20px rgba(241, 91, 181, 0.45);
+}
+
+/* =========================================================
+   MINIMAL WARM EDITORIAL THEME (body.ui-minimal)
+   ========================================================= */
+body.ui-minimal {
+  --bg: #f5f1ea;
+  --surface: #fffdf9;
+  --surface-2: #ede6da;
+  --surface-3: #dfd5c5;
+  --border: rgba(45, 36, 26, 0.1);
+  --text: #2a2118;
+  --text-dim: #665848;
+  --text-muted: #8c7d6b;
+  --accent: #c26d4a;
+  --accent-soft: rgba(194, 109, 74, 0.14);
+  --protein: #5e7460;
+  --carbs: #c26d4a;
+  --fat: #b08968;
+  --fiber: #7f5539;
+  --shadow: 0 4px 16px rgba(42, 33, 24, 0.05);
+  background: #f5f1ea;
+}
+
+body.ui-minimal .card,
+body.ui-minimal .meal-item {
+  border-radius: 16px;
+}
+
+body.ui-minimal .tab-btn.scan-tab {
+  background: #2a2118;
+  color: #fffdf9;
 }
