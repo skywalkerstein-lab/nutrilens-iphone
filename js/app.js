@@ -205,6 +205,7 @@ async function renderDiary() {
 
   const g = settings.goals;
   const proteinBlocks = (val, goal) => {
+    const pct = Math.min(100, Math.round((val / Math.max(1, goal)) * 100));
     const filledCount = Math.min(10, Math.round((val / Math.max(1, goal)) * 10));
     const blocks = Array.from({ length: 10 }, (_, i) =>
       `<span class="macro-block ${i < filledCount ? 'filled' : ''}"></span>`
@@ -215,11 +216,11 @@ async function renderDiary() {
           <span>Eiweiß</span>
           <span><strong>${Math.round(val)}</strong> / ${goal} g</span>
         </div>
-        <div class="macro-blocks">${blocks}</div>
+        <div class="macro-blocks">${blocks}<span class="macro-gauge-pct">${pct}%</span></div>
       </div>
     `;
   };
-  const macroBar = (label, val, goal, extraClass) => {
+  const macroBar = (label, val, goal, extraClass, innerHtml = '') => {
     const pct = Math.min(100, Math.round((val / Math.max(1, goal)) * 100));
     return `
       <div>
@@ -227,8 +228,9 @@ async function renderDiary() {
           <span>${label}</span>
           <span><strong>${Math.round(val)}</strong> / ${goal} g</span>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill ${extraClass}" style="width:${pct}%;"></div>
+        <div class="macro-gauge">
+          <div class="macro-gauge-fill ${extraClass}" style="width:${pct}%;">${innerHtml}</div>
+          <span class="macro-gauge-pct">${pct}%</span>
         </div>
       </div>
     `;
@@ -240,7 +242,7 @@ async function renderDiary() {
       <div class="macro-bars">
         ${proteinBlocks(totals.protein, g.protein)}
         ${macroBar('Kohlenhydrate', totals.carbs, g.carbs, 'carbs-energy')}
-        ${macroBar('Fett', totals.fat, g.fat, 'fat-gloss')}
+        ${macroBar('Fett', totals.fat, g.fat, 'fat-gloss', '<span class="fat-drop d1"></span><span class="fat-drop d2"></span><span class="fat-drop d3"></span>')}
         ${macroBar('Ballaststoffe', totals.fiber, g.fiber, 'fiber-nature')}
       </div>
     </div>
