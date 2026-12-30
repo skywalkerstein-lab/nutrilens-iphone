@@ -468,8 +468,8 @@ button, input, select, textarea {
   border-top: 1px solid var(--border);
   padding: 6px 10px calc(6px + var(--safe-bottom));
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
 }
 
 .tab-btn {
@@ -481,9 +481,9 @@ button, input, select, textarea {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 6px 4px;
+  padding: 6px 2px;
   border-radius: 12px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
 }

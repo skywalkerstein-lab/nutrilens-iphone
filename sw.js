@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nutrilens-v8';
+const CACHE_NAME = 'nutrilens-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './js/db.js',
   './js/gemini.js',
   './js/charts.js',
+  './js/meals.js',
   './js/app.js',
   './icons/icon-192.png',
   './icons/icon-512.png',

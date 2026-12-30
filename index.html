@@ -10,7 +10,7 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=8" />
+  <link rel="stylesheet" href="./css/styles.css?v=9" />
 </head>
 <body>
   <header class="app-header">
@@ -56,6 +56,24 @@
       </div>
 
       <div id="meals-list-container"></div>
+    </section>
+
+    <!-- VIEW 1B: MAHLZEITEN-VORSCHLÄGE -->
+    <section id="view-meals" class="view-section hidden">
+      <div id="meals-gap-summary" class="card"></div>
+      <div class="card">
+        <div class="card-title-row" style="margin-bottom:8px;">
+          <h2 class="card-title">Passende Tageszeit</h2>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="meals-type-pills">
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="auto">🕒 Jetzt passend</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="breakfast">🥐 Frühstück</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="lunch">🥗 Mittag</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="dinner">🍽️ Abend</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="snack">🍎 Snack</button>
+        </div>
+      </div>
+      <div id="meals-suggestions-list" class="view-section"></div>
     </section>
 
     <!-- VIEW 2: ANALYSE & TRENDS -->
@@ -238,9 +256,13 @@
       <span class="tab-icon">📖</span>
       <span>Tagebuch</span>
     </button>
+    <button class="tab-btn" data-view="meals">
+      <span class="tab-icon">🍽️</span>
+      <span>Mahlzeiten</span>
+    </button>
     <button class="tab-btn scan-tab" id="tab-scan-btn">
       <span class="tab-icon">📸</span>
-      <span>Foto-Scan</span>
+      <span>Scan</span>
     </button>
     <button class="tab-btn" data-view="analytics">
       <span class="tab-icon">📊</span>
@@ -417,6 +439,6 @@
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=8"></script>
+  <script type="module" src="./js/app.js?v=9"></script>
 </body>
 </html>

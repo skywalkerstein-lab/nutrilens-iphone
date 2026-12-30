@@ -23,6 +23,11 @@ import {
   renderCalorieTrendChart,
   renderMealDistributionBars
 } from './charts.js';
+import {
+  getSuggestedMealTypeNow,
+  rankMealsForRemainingNutrients,
+  buildRecipeLinks
+} from './meals.js';
 
 const MEAL_LABELS = {
   breakfast: { label: 'Frühstück', icon: '🥐' },
@@ -34,6 +39,7 @@ const MEAL_LABELS = {
 let currentDateKey = toDateKey(new Date());
 let activeView = 'diary';
 let analyticsDays = 7;
+let mealFilterType = 'auto';
 let pendingScan = null;
 let pendingBaseItems = null;
 let lastDeletedMeal = null;
@@ -112,6 +118,7 @@ async function switchView(view) {
   document.getElementById('date-nav-bar').classList.toggle('hidden', view !== 'diary');
 
   if (view === 'diary') await renderDiary();
+  if (view === 'meals') await renderMealsView();
   if (view === 'analytics') await renderAnalytics();
   if (view === 'settings') loadSettingsForm();
 }
@@ -662,6 +669,146 @@ function openDetailSheet(meal) {
   });
 
   document.getElementById('sheet-detail').classList.add('open');
+}
+
+/* ---------------- MEAL SUGGESTIONS & RECIPES ---------------- */
+async function renderMealsView() {
+  const settings = getSettings();
+  const todayKey = toDateKey(new Date());
+  const todayMeals = await getMealsByDate(todayKey);
+
+  const consumed = todayMeals.reduce(
+    (acc, m) => {
+      const n = m.nutrients || {};
+      acc.calories += Number(n.calories || 0);
+      acc.protein += Number(n.protein || 0);
+      acc.carbs += Number(n.carbs || 0);
+      acc.fat += Number(n.fat || 0);
+      acc.fiber += Number(n.fiber || 0);
+      return acc;
+    },
+    { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
+  );
+
+  const g = settings.goals;
+  const remaining = {
+    calories: Math.max(0, Math.round(g.calories - consumed.calories)),
+    protein: Math.max(0, Math.round(g.protein - consumed.protein)),
+    carbs: Math.max(0, Math.round(g.carbs - consumed.carbs)),
+    fat: Math.max(0, Math.round(g.fat - consumed.fat)),
+    fiber: Math.max(0, Math.round(g.fiber - consumed.fiber))
+  };
+
+  const activeType = mealFilterType === 'auto' ? getSuggestedMealTypeNow() : mealFilterType;
+  const activeMeta = MEAL_LABELS[activeType];
+
+  document.getElementById('meals-gap-summary').innerHTML = `
+    <div class="card-title-row" style="margin-bottom:8px;">
+      <h2 class="card-title">🎯 Heute noch offen</h2>
+      <span class="small text-accent" style="font-weight:700;">${activeMeta.icon} ${activeMeta.label}</span>
+    </div>
+    <div class="micro-chips" style="margin-top:0; padding-top:0; border-top:none;">
+      <span class="chip">Kalorien: <strong>${remaining.calories} kcal</strong></span>
+      <span class="chip">Eiweiß: <strong>${remaining.protein} g</strong></span>
+      <span class="chip">Kohlenhydrate: <strong>${remaining.carbs} g</strong></span>
+      <span class="chip">Fett: <strong>${remaining.fat} g</strong></span>
+      <span class="chip">Ballaststoffe: <strong>${remaining.fiber} g</strong></span>
+    </div>
+  `;
+
+  document.querySelectorAll('.meal-filter-btn').forEach((btn) => {
+    const isSelected = btn.dataset.type === mealFilterType;
+    btn.classList.toggle('btn-primary', isSelected);
+    btn.classList.toggle('btn-secondary', !isSelected);
+    btn.onclick = async () => {
+      mealFilterType = btn.dataset.type;
+      await renderMealsView();
+    };
+  });
+
+  const ranked = rankMealsForRemainingNutrients(activeType, remaining);
+  const listEl = document.getElementById('meals-suggestions-list');
+
+  listEl.innerHTML = ranked
+    .map((m, idx) => {
+      const links = buildRecipeLinks(m);
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div>
+              <div class="small text-accent" style="font-weight:700; margin-bottom:2px;">
+                ${idx === 0 ? '⭐ Beste Nährwert-Deckung · ' : ''}${m.prepMinutes} Min · ~${m.weightGrams} g
+              </div>
+              <h3 class="card-title" style="margin:0;">${escapeHtml(m.title)}</h3>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-weight:800; font-size:17px;">${m.calories}</div>
+              <div class="small text-dim">kcal</div>
+            </div>
+          </div>
+
+          <div class="micro-chips" style="margin-top:10px; padding-top:10px;">
+            <span class="chip">Eiweiß: <strong>${m.protein} g</strong></span>
+            <span class="chip">KH: <strong>${m.carbs} g</strong></span>
+            <span class="chip">Fett: <strong>${m.fat} g</strong></span>
+            <span class="chip">Ballaststoffe: <strong>${m.fiber} g</strong></span>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+            <a href="${links.tiktok}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">
+              🎵 TikTok Videos
+            </a>
+            <a href="${links.youtube}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">
+              ▶️ YouTube
+            </a>
+            <a href="${links.chefkoch}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">
+              📖 Rezept
+            </a>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm log-suggested-btn" data-rec-id="${m.id}" style="width:100%; margin-top:10px;">
+            ✓ Für heute eintragen
+          </button>
+        </div>
+      `;
+    })
+    .join('');
+
+  listEl.querySelectorAll('.log-suggested-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const m = ranked.find((x) => x.id === btn.dataset.recId);
+      if (!m) return;
+      const now = new Date();
+      await addMeal({
+        id: `meal_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        dateKey: todayKey,
+        time: now.toTimeString().slice(0, 5),
+        createdAt: Date.now(),
+        mealType: m.mealType,
+        title: m.title,
+        description: `Empfohlene Mahlzeit (${m.prepMinutes} Min)`,
+        source: 'manual',
+        confidence: 100,
+        portionReason: '',
+        imageThumb: '',
+        totalWeightGrams: m.weightGrams,
+        nutrients: {
+          calories: m.calories,
+          protein: m.protein,
+          carbs: m.carbs,
+          sugar: m.sugar,
+          fat: m.fat,
+          saturatedFat: 0,
+          fiber: m.fiber,
+          salt: m.salt
+        },
+        micronutrients: [],
+        items: []
+      });
+      await renderMealsView();
+      showToast(`„${m.title}“ für heute eingetragen`);
+    });
+  });
 }
 
 /* ---------------- ANALYTICS & INSIGHTS ---------------- */
