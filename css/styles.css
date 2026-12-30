@@ -1043,3 +1043,123 @@ body.ui-yazio .chip {
   background: #eef6ff;
   color: #294566;
 }
+
+/* =========================================================
+   iOS LIQUID GLASS COLORFUL THEME (body.ui-glass)
+   ========================================================= */
+body.ui-glass {
+  --bg: #0f1024;
+  --surface: rgba(255, 255, 255, 0.11);
+  --surface-2: rgba(255, 255, 255, 0.16);
+  --surface-3: rgba(255, 255, 255, 0.24);
+  --border: rgba(255, 255, 255, 0.26);
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.8);
+  --text-muted: rgba(255, 255, 255, 0.6);
+  --accent: #a855f7;
+  --accent-soft: rgba(168, 85, 247, 0.28);
+  --protein: #22d3ee;
+  --carbs: #fb923c;
+  --fat: #f472b6;
+  --fiber: #34d399;
+  --shadow: 0 16px 40px rgba(10, 8, 30, 0.45);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(236, 72, 153, 0.48), transparent 44%),
+    radial-gradient(circle at 88% 14%, rgba(34, 211, 238, 0.44), transparent 42%),
+    radial-gradient(circle at 75% 78%, rgba(139, 92, 246, 0.5), transparent 48%),
+    radial-gradient(circle at 18% 82%, rgba(59, 130, 246, 0.42), transparent 45%),
+    linear-gradient(155deg, #0d0f26 0%, #1b1540 50%, #121836 100%);
+  background-attachment: fixed;
+}
+
+body.ui-glass .app-header {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.ui-glass .brand-badge {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
+  box-shadow: 0 6px 18px rgba(168, 85, 247, 0.45);
+}
+
+body.ui-glass .date-nav,
+body.ui-glass .card,
+body.ui-glass .meal-item,
+body.ui-glass .sheet {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 14px 36px rgba(10, 8, 30, 0.38);
+}
+
+body.ui-glass .card {
+  border-radius: 24px;
+}
+
+body.ui-glass .meal-item {
+  border-radius: 20px;
+}
+
+body.ui-glass .stat-tile,
+body.ui-glass .nutrient-box,
+body.ui-glass .component-card,
+body.ui-glass .chip {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+body.ui-glass .btn-primary {
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #06b6d4 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 10px 24px rgba(139, 92, 246, 0.42);
+}
+
+body.ui-glass .btn-secondary {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+body.ui-glass .tab-bar {
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + var(--safe-bottom));
+  max-width: 576px;
+  margin: 0 auto;
+  border-radius: 26px;
+  padding: 7px 8px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    0 16px 40px rgba(8, 6, 26, 0.5);
+}
+
+body.ui-glass .tab-btn {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+body.ui-glass .tab-btn.active:not(.scan-tab) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+body.ui-glass .tab-btn.scan-tab {
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow: 0 8px 22px rgba(236, 72, 153, 0.42);
+}
