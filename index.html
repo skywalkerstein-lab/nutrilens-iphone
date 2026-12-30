@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta id="apple-title-meta" name="apple-mobile-web-app-title" content="NutriLens" />
+  <meta id="theme-color-meta" name="theme-color" content="#10b981" />
+  <title>NutriLens — KI Ernährungstagebuch</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">🥗</div>
+        <span>NutriLens</span>
+      </div>
+      <button id="btn-today-jump" class="btn btn-secondary btn-sm hidden">Heute</button>
+    </div>
+
+    <div id="date-nav-bar" class="date-nav">
+      <button id="btn-prev-day" class="icon-btn" aria-label="Vorheriger Tag">◀</button>
+      <label class="date-pill" for="date-picker-input">
+        <span id="date-label">Heute</span>
+        <span class="text-dim small">📅</span>
+        <input id="date-picker-input" type="date" />
+      </label>
+      <button id="btn-next-day" class="icon-btn" aria-label="Nächster Tag">▶</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- VIEW 1: TAGEBUCH -->
+    <section id="view-diary" class="view-section">
+      <div id="daily-summary-card" class="card"></div>
+
+      <div id="water-card" class="card water-card">
+        <div>
+          <div class="card-title">💧 Wasser</div>
+          <div id="water-text" class="small text-dim">0 / 2500 ml</div>
+        </div>
+        <div class="water-actions">
+          <button id="btn-water-minus" class="btn btn-secondary btn-sm">−250</button>
+          <button id="btn-water-250" class="btn btn-secondary btn-sm">+250 ml</button>
+          <button id="btn-water-500" class="btn btn-primary btn-sm">+500 ml</button>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button id="btn-open-scan" class="btn btn-primary">📸 Essen scannen</button>
+        <button id="btn-open-manual" class="btn btn-secondary">✏️ Manuell</button>
+      </div>
+
+      <div id="meals-list-container"></div>
+    </section>
+
+    <!-- VIEW 2: ANALYSE & TRENDS -->
+    <section id="view-analytics" class="view-section hidden">
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Zeitraum</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-secondary range-btn" data-days="7">7 Tage</button>
+            <button class="btn btn-sm btn-secondary range-btn" data-days="14">14 Tage</button>
+            <button class="btn btn-sm btn-secondary range-btn" data-days="30">30 Tage</button>
+          </div>
+        </div>
+        <div id="analytics-kpis" class="stat-tiles"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Kalorienverlauf</h2>
+        </div>
+        <div id="analytics-trend-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Makronährstoff-Verhältnis</h2>
+        </div>
+        <div id="analytics-macro-donut"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Essverhalten nach Mahlzeit</h2>
+        </div>
+        <div id="analytics-meal-dist"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Muster & häufigste Gerichte</h2>
+        </div>
+        <div id="analytics-patterns"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: EINSTELLUNGEN -->
+    <section id="view-settings" class="view-section hidden">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">🤖 KI-Fotoanalyse (Gemini API)</h2>
+        <p class="small text-dim" style="margin-top:0;">
+          Dein API-Schlüssel wird ausschließlich lokal auf deinem iPhone gespeichert. Kostenlosen Schlüssel erstellen unter:
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);">aistudio.google.com/apikey</a>
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="input-api-key">Gemini API-Schlüssel</label>
+          <input id="input-api-key" class="input" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="select-model">KI-Modell</label>
+          <select id="select-model" class="select">
+            <option value="gemini-helium">Gemini Helium (Schnell & präzise, empfohlen)</option>
+            <option value="gemini-4-neon">Gemini 4 Neon (Maximale Genauigkeit)</option>
+          </select>
+        </div>
+        <button id="btn-save-api" class="btn btn-primary" style="width:100%;">KI-Einstellungen speichern</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:12px;">🎯 Tagesziele</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="goal-calories">Kalorien (kcal)</label>
+            <input id="goal-calories" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goal-protein">Eiweiß (g)</label>
+            <input id="goal-protein" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goal-carbs">Kohlenhydrate (g)</label>
+            <input id="goal-carbs" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goal-fat">Fett (g)</label>
+            <input id="goal-fat" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goal-fiber">Ballaststoffe (g)</label>
+            <input id="goal-fiber" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goal-water">Wasser (ml)</label>
+            <input id="goal-water" class="input" type="number" inputmode="numeric" />
+          </div>
+        </div>
+        <button id="btn-save-goals" class="btn btn-primary" style="width:100%;">Ziele speichern</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">🎨 Eigenes App-Icon & Design</h2>
+        <p class="small text-dim" style="margin-top:0;">
+          Gestalte dein eigenes iPhone Home-Bildschirm-Icon. Nach dem Speichern einfach in Safari über „Zum Home-Bildschirm“ hinzufügen.
+        </p>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
+          <img id="custom-icon-preview" src="./icons/apple-touch-icon.png" alt="App Icon Vorschau"
+            style="width:68px; height:68px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
+          <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              🖼️ Eigenes Bild wählen
+              <input id="input-custom-icon" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btn-reset-icon" type="button" class="btn btn-secondary btn-sm">Standard-Icon</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="input-app-name">App-Name</label>
+            <input id="input-app-name" class="input" type="text" placeholder="NutriLens" maxlength="20" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-accent-color">Akzentfarbe</label>
+            <input id="input-accent-color" class="input" type="color" value="#10b981" style="height:44px; padding:4px;" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Oder Emoji-Icon generieren</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥗">🥗</button>
+            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥑">🥑</button>
+            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍎">🍎</button>
+            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🔥">🔥</button>
+            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="💪">💪</button>
+            <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍽️">🍽️</button>
+          </div>
+        </div>
+        <button id="btn-save-branding" class="btn btn-primary" style="width:100%;">Icon & Design anwenden</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">📱 Auf dem iPhone installieren</h2>
+        <ol class="small text-dim" style="padding-left:18px; margin:0; display:flex; flex-direction:column; gap:6px;">
+          <li>Öffne diese Seite in <strong>Safari</strong> auf deinem iPhone.</li>
+          <li>Tippe unten in der Mitte auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
+          <li>Wähle <strong>„Zum Home-Bildschirm“</strong> und tippe auf <strong>Hinzufügen</strong>.</li>
+          <li>Danach läuft NutriLens im Vollbild wie eine native iPhone-App — inklusive Kamera-Zugriff und lokalem Speicher.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">💾 Backup & Daten</h2>
+        <div class="grid-2">
+          <button id="btn-export-json" class="btn btn-secondary">Export (JSON)</button>
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            Import (JSON)
+            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="btn-clear-all" class="btn btn-danger" style="width:100%; margin-top:10px;">Alle Einträge löschen</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tab-bar" aria-label="Hauptnavigation">
+    <button class="tab-btn active" data-view="diary">
+      <span class="tab-icon">📖</span>
+      <span>Tagebuch</span>
+    </button>
+    <button class="tab-btn scan-tab" id="tab-scan-btn">
+      <span class="tab-icon">📸</span>
+      <span>Foto-Scan</span>
+    </button>
+    <button class="tab-btn" data-view="analytics">
+      <span class="tab-icon">📊</span>
+      <span>Übersicht</span>
+    </button>
+    <button class="tab-btn" data-view="settings">
+      <span class="tab-icon">⚙️</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <!-- SHEET: KI FOTO SCAN -->
+  <div id="sheet-scan" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">📸 KI-Essensanalyse</h2>
+        <button class="icon-btn" id="btn-close-scan" aria-label="Schließen">✕</button>
+      </div>
+
+      <!-- Step 1: Capture / Upload -->
+      <div id="scan-step-capture">
+        <div id="scan-api-status" class="card" style="background:var(--surface-2); margin-bottom:12px; padding:12px;"></div>
+        <div class="form-group">
+          <label class="form-label" for="scan-hint">Optionaler Hinweis für die KI (z. B. Soße, Öl, Getränk)</label>
+          <input id="scan-hint" class="input" type="text" placeholder="z. B. mit 1 EL Olivenöl gebraten" />
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <label class="btn btn-primary" style="cursor:pointer;">
+            📷 Kamera
+            <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            🖼️ Foto wählen
+            <input id="input-gallery" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <button id="btn-demo-scan" class="btn btn-secondary" style="width:100%;">
+          ✨ Demo-Scan testen (ohne API-Key)
+        </button>
+      </div>
+
+      <!-- Step 2: Loading -->
+      <div id="scan-step-loading" class="hidden" style="text-align:center; padding:26px 10px;">
+        <div class="spinner"></div>
+        <div style="font-weight:700;">KI analysiert dein Essen…</div>
+        <div class="small text-dim" style="margin-top:4px;">Erkenne Zutaten, Gewicht (g) & Nährstoffe</div>
+      </div>
+
+      <!-- Step 3: Review & Edit -->
+      <div id="scan-step-review" class="hidden">
+        <img id="scan-review-img" class="scan-preview-img hidden" alt="Essensfoto" />
+        <div id="scan-warning" class="card hidden" style="background:var(--danger-soft); border-color:var(--danger); margin-bottom:10px;"></div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="review-title">Mahlzeit</label>
+            <input id="review-title" class="input" type="text" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="review-meal-type">Tageszeit</label>
+            <select id="review-meal-type" class="select">
+              <option value="breakfast">Frühstück</option>
+              <option value="lunch">Mittagessen</option>
+              <option value="dinner">Abendessen</option>
+              <option value="snack">Snack</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="review-confidence" class="small text-dim" style="margin-bottom:10px;"></div>
+
+        <div class="form-group">
+          <label class="form-label">Portionsgröße anpassen (falls nicht alles gegessen)</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm scale-btn" data-scale="0.5">50%</button>
+            <button type="button" class="btn btn-secondary btn-sm scale-btn" data-scale="0.75">75%</button>
+            <button type="button" class="btn btn-secondary btn-sm scale-btn" data-scale="1">100%</button>
+            <button type="button" class="btn btn-secondary btn-sm scale-btn" data-scale="1.25">125%</button>
+            <button type="button" class="btn btn-secondary btn-sm scale-btn" data-scale="1.5">150%</button>
+          </div>
+        </div>
+
+        <div class="card-title" style="font-size:14px; margin-bottom:8px;">Erkannte Bestandteile & Gewicht</div>
+        <div id="review-items-list"></div>
+
+        <div class="card-title" style="font-size:14px; margin:12px 0 6px;">Nährwerte gesamt</div>
+        <div id="review-nutrients-grid" class="nutrient-grid"></div>
+        <div id="review-micro-chips" class="micro-chips" style="margin-top:8px;"></div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <button id="btn-discard-scan" class="btn btn-danger">🗑️ Scan verwerfen</button>
+          <button id="btn-save-scan" class="btn btn-primary">✓ Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET: MANUELLER EINTRAG -->
+  <div id="sheet-manual" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">✏️ Manuell eintragen</h2>
+        <button class="icon-btn" id="btn-close-manual" aria-label="Schließen">✕</button>
+      </div>
+      <form id="form-manual">
+        <div class="form-group">
+          <label class="form-label" for="manual-title">Was hast du gegessen?</label>
+          <input id="manual-title" class="input" type="text" required placeholder="z. B. Haferflocken mit Beeren" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="manual-meal-type">Mahlzeit</label>
+            <select id="manual-meal-type" class="select">
+              <option value="breakfast">Frühstück</option>
+              <option value="lunch">Mittagessen</option>
+              <option value="dinner">Abendessen</option>
+              <option value="snack">Snack</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manual-weight">Gewicht (g / ml)</label>
+            <input id="manual-weight" class="input" type="number" inputmode="numeric" value="250" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="manual-kcal">Kalorien (kcal)</label>
+            <input id="manual-kcal" class="input" type="number" inputmode="numeric" required placeholder="420" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manual-protein">Eiweiß (g)</label>
+            <input id="manual-protein" class="input" type="number" step="0.1" inputmode="decimal" value="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manual-carbs">Kohlenhydrate (g)</label>
+            <input id="manual-carbs" class="input" type="number" step="0.1" inputmode="decimal" value="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manual-fat">Fett (g)</label>
+            <input id="manual-fat" class="input" type="number" step="0.1" inputmode="decimal" value="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manual-fiber">Ballaststoffe (g)</label>
+            <input id="manual-fiber" class="input" type="number" step="0.1" inputmode="decimal" value="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manual-sugar">Zucker (g)</label>
+            <input id="manual-sugar" class="input" type="number" step="0.1" inputmode="decimal" value="0" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">✓ Eintrag speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHEET: EINTRAG DETAIL & LÖSCHEN -->
+  <div id="sheet-detail" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="detail-title" class="sheet-title">Mahlzeit</h2>
+        <button class="icon-btn" id="btn-close-detail" aria-label="Schließen">✕</button>
+      </div>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- UNDO TOAST -->
+  <div id="toast" class="toast">
+    <span id="toast-msg">Eintrag gelöscht</span>
+    <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

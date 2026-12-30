@@ -1,0 +1,938 @@
+import {
+  addMeal,
+  deleteMeal,
+  getMealsByDate,
+  getAllMeals,
+  clearAllMeals,
+  getSettings,
+  saveSettings,
+  getWaterForDate,
+  setWaterForDate,
+  exportBackupJSON,
+  importBackupJSON
+} from './db.js';
+import {
+  compressImageFile,
+  analyzeFoodPhoto,
+  sumItemsNutrients,
+  getDemoAnalysis
+} from './gemini.js';
+import {
+  renderCalorieRing,
+  renderMacroDonut,
+  renderCalorieTrendChart,
+  renderMealDistributionBars
+} from './charts.js';
+
+const MEAL_LABELS = {
+  breakfast: { label: 'Frühstück', icon: '🥐' },
+  lunch: { label: 'Mittagessen', icon: '🥗' },
+  dinner: { label: 'Abendessen', icon: '🍽️' },
+  snack: { label: 'Snacks', icon: '🍎' }
+};
+
+let currentDateKey = toDateKey(new Date());
+let activeView = 'diary';
+let analyticsDays = 7;
+let pendingScan = null;
+let pendingBaseItems = null;
+let lastDeletedMeal = null;
+let toastTimer = null;
+
+// Register Service Worker for iPhone PWA offline support
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', async () => {
+  applySavedBranding();
+  bindNavigation();
+  bindDateControls();
+  bindWaterControls();
+  bindScanFlow();
+  bindManualForm();
+  bindDetailSheet();
+  bindSettings();
+  await renderDiary();
+});
+
+/* ---------------- DATE HELPERS ---------------- */
+function toDateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function shiftDateKey(dateKey, deltaDays) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + deltaDays);
+  return toDateKey(dt);
+}
+
+function formatDateLabel(dateKey) {
+  const today = toDateKey(new Date());
+  const yesterday = shiftDateKey(today, -1);
+  if (dateKey === today) return 'Heute';
+  if (dateKey === yesterday) return 'Gestern';
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('de-DE', {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
+}
+
+function guessMealTypeByTime() {
+  const h = new Date().getHours();
+  if (h < 11) return 'breakfast';
+  if (h < 15) return 'lunch';
+  if (h < 18) return 'snack';
+  return 'dinner';
+}
+
+/* ---------------- NAVIGATION ---------------- */
+function bindNavigation() {
+  document.querySelectorAll('.tab-btn[data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+  document.getElementById('tab-scan-btn').addEventListener('click', openScanSheet);
+}
+
+async function switchView(view) {
+  activeView = view;
+  document.querySelectorAll('.tab-btn[data-view]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.view === view);
+  });
+  document.querySelectorAll('.view-section').forEach((sec) => {
+    sec.classList.toggle('hidden', sec.id !== `view-${view}`);
+  });
+  document.getElementById('date-nav-bar').classList.toggle('hidden', view !== 'diary');
+
+  if (view === 'diary') await renderDiary();
+  if (view === 'analytics') await renderAnalytics();
+  if (view === 'settings') loadSettingsForm();
+}
+
+/* ---------------- DATE CONTROLS ---------------- */
+function bindDateControls() {
+  const picker = document.getElementById('date-picker-input');
+  document.getElementById('btn-prev-day').addEventListener('click', async () => {
+    currentDateKey = shiftDateKey(currentDateKey, -1);
+    await renderDiary();
+  });
+  document.getElementById('btn-next-day').addEventListener('click', async () => {
+    currentDateKey = shiftDateKey(currentDateKey, 1);
+    await renderDiary();
+  });
+  document.getElementById('btn-today-jump').addEventListener('click', async () => {
+    currentDateKey = toDateKey(new Date());
+    await renderDiary();
+  });
+  picker.addEventListener('change', async (e) => {
+    if (e.target.value) {
+      currentDateKey = e.target.value;
+      await renderDiary();
+    }
+  });
+}
+
+/* ---------------- WATER TRACKER ---------------- */
+function bindWaterControls() {
+  const updateWater = async (delta) => {
+    const cur = getWaterForDate(currentDateKey);
+    setWaterForDate(currentDateKey, cur + delta);
+    renderWater();
+  };
+  document.getElementById('btn-water-minus').addEventListener('click', () => updateWater(-250));
+  document.getElementById('btn-water-250').addEventListener('click', () => updateWater(250));
+  document.getElementById('btn-water-500').addEventListener('click', () => updateWater(500));
+}
+
+function renderWater() {
+  const settings = getSettings();
+  const ml = getWaterForDate(currentDateKey);
+  document.getElementById('water-text').textContent = `${ml} / ${settings.goals.waterMl} ml`;
+}
+
+/* ---------------- DIARY RENDERING ---------------- */
+async function renderDiary() {
+  const today = toDateKey(new Date());
+  document.getElementById('date-label').textContent = formatDateLabel(currentDateKey);
+  document.getElementById('date-picker-input').value = currentDateKey;
+  document.getElementById('btn-today-jump').classList.toggle('hidden', currentDateKey === today);
+
+  const settings = getSettings();
+  const meals = await getMealsByDate(currentDateKey);
+  renderWater();
+
+  const totals = meals.reduce(
+    (acc, m) => {
+      const n = m.nutrients || {};
+      acc.calories += Number(n.calories || 0);
+      acc.protein += Number(n.protein || 0);
+      acc.carbs += Number(n.carbs || 0);
+      acc.fat += Number(n.fat || 0);
+      acc.fiber += Number(n.fiber || 0);
+      acc.sugar += Number(n.sugar || 0);
+      acc.salt += Number(n.salt || 0);
+      return acc;
+    },
+    { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, salt: 0 }
+  );
+
+  const g = settings.goals;
+  const macroBar = (label, val, goal, color) => {
+    const pct = Math.min(100, Math.round((val / Math.max(1, goal)) * 100));
+    return `
+      <div>
+        <div class="macro-row-head">
+          <span>${label}</span>
+          <span><strong>${Math.round(val)}</strong> / ${goal} g</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%; background:${color};"></div>
+        </div>
+      </div>
+    `;
+  };
+
+  document.getElementById('daily-summary-card').innerHTML = `
+    <div class="hero-summary">
+      ${renderCalorieRing(totals.calories, g.calories)}
+      <div class="macro-bars">
+        ${macroBar('Eiweiß', totals.protein, g.protein, 'var(--protein)')}
+        ${macroBar('Kohlenhydrate', totals.carbs, g.carbs, 'var(--carbs)')}
+        ${macroBar('Fett', totals.fat, g.fat, 'var(--fat)')}
+        ${macroBar('Ballaststoffe', totals.fiber, g.fiber, 'var(--fiber)')}
+      </div>
+    </div>
+    <div class="micro-chips">
+      <span class="chip">Zucker: <strong>${totals.sugar.toFixed(1)} g</strong></span>
+      <span class="chip">Salz: <strong>${totals.salt.toFixed(2)} g</strong></span>
+      <span class="chip">Einträge: <strong>${meals.length}</strong></span>
+    </div>
+  `;
+
+  const listEl = document.getElementById('meals-list-container');
+  if (meals.length === 0) {
+    listEl.innerHTML = `
+      <div class="card empty-state">
+        <div style="font-size:34px; margin-bottom:8px;">🍽️</div>
+        <div style="font-weight:700; color:var(--text);">Noch keine Einträge für ${formatDateLabel(currentDateKey)}</div>
+        <div class="small" style="margin-top:4px;">Fotografiere dein Essen oder trage eine Mahlzeit manuell ein.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const groups = { breakfast: [], lunch: [], dinner: [], snack: [] };
+  for (const m of meals) {
+    const key = groups[m.mealType] ? m.mealType : 'snack';
+    groups[key].push(m);
+  }
+
+  listEl.innerHTML = Object.entries(groups)
+    .filter(([, arr]) => arr.length > 0)
+    .map(([type, arr]) => {
+      const meta = MEAL_LABELS[type];
+      const groupKcal = arr.reduce((s, m) => s + Number(m.nutrients?.calories || 0), 0);
+      return `
+        <div class="meal-group">
+          <div class="meal-group-header">
+            <span>${meta.icon} ${meta.label}</span>
+            <span>${Math.round(groupKcal)} kcal</span>
+          </div>
+          ${arr
+            .map(
+              (m) => `
+            <div class="meal-item" data-meal-id="${m.id}">
+              ${
+                m.imageThumb
+                  ? `<img class="meal-thumb" src="${m.imageThumb}" alt="" />`
+                  : `<div class="meal-thumb">${meta.icon}</div>`
+              }
+              <div class="meal-info">
+                <div class="meal-title">${escapeHtml(m.title)}</div>
+                <div class="meal-meta">
+                  ${m.totalWeightGrams ? `${m.totalWeightGrams} g · ` : ''}P ${Math.round(m.nutrients?.protein || 0)}g · K ${Math.round(m.nutrients?.carbs || 0)}g · F ${Math.round(m.nutrients?.fat || 0)}g
+                </div>
+              </div>
+              <div class="meal-right">
+                <div>
+                  <div class="meal-kcal">${Math.round(m.nutrients?.calories || 0)}</div>
+                  <div class="small text-dim">kcal</div>
+                </div>
+                <button class="meal-delete-btn" data-delete-id="${m.id}" title="Fehlerhaften Eintrag entfernen" aria-label="Löschen">🗑️</button>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    })
+    .join('');
+
+  listEl.querySelectorAll('.meal-delete-btn').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.deleteId;
+      const meal = meals.find((x) => x.id === id);
+      if (meal) await removeMealWithUndo(meal);
+    });
+  });
+
+  listEl.querySelectorAll('.meal-item').forEach((row) => {
+    row.addEventListener('click', () => {
+      const meal = meals.find((x) => x.id === row.dataset.mealId);
+      if (meal) openDetailSheet(meal);
+    });
+  });
+}
+
+async function removeMealWithUndo(meal) {
+  await deleteMeal(meal.id);
+  lastDeletedMeal = meal;
+  await renderDiary();
+  showToast(`„${meal.title}“ entfernt`, 'Rückgängig', async () => {
+    if (lastDeletedMeal) {
+      await addMeal(lastDeletedMeal);
+      lastDeletedMeal = null;
+      await renderDiary();
+    }
+  });
+}
+
+/* ---------------- KI FOTO SCAN FLOW ---------------- */
+function bindScanFlow() {
+  document.getElementById('btn-open-scan').addEventListener('click', openScanSheet);
+  document.getElementById('btn-close-scan').addEventListener('click', closeScanSheet);
+  document.getElementById('btn-discard-scan').addEventListener('click', closeScanSheet);
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    await runPhotoScan(file);
+  };
+  document.getElementById('input-camera').addEventListener('change', handleFile);
+  document.getElementById('input-gallery').addEventListener('change', handleFile);
+
+  document.getElementById('btn-demo-scan').addEventListener('click', () => {
+    const demo = getDemoAnalysis();
+    pendingScan = {
+      ...demo,
+      source: 'demo_scan',
+      imageThumb: ''
+    };
+    pendingBaseItems = structuredClone(demo.items);
+    showScanReview();
+  });
+
+  document.querySelectorAll('.scale-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!pendingScan || !pendingBaseItems) return;
+      const factor = Number(btn.dataset.scale);
+      pendingScan.items = pendingBaseItems.map((it) => scaleItem(it, factor));
+      renderScanReviewDetails();
+    });
+  });
+
+  document.getElementById('btn-save-scan').addEventListener('click', savePendingScan);
+}
+
+function openScanSheet() {
+  pendingScan = null;
+  pendingBaseItems = null;
+  document.getElementById('scan-hint').value = '';
+  document.getElementById('scan-step-capture').classList.remove('hidden');
+  document.getElementById('scan-step-loading').classList.add('hidden');
+  document.getElementById('scan-step-review').classList.add('hidden');
+
+  const settings = getSettings();
+  const statusEl = document.getElementById('scan-api-status');
+  const demoBtn = document.getElementById('btn-demo-scan');
+  if (settings.apiKey && settings.apiKey.trim()) {
+    statusEl.innerHTML = `<div class="small">✅ <strong>KI-Analyse aktiv</strong> (${escapeHtml(settings.model || 'gemini-helium')}) – Foto machen und sofort auswerten.</div>`;
+    demoBtn.classList.add('hidden');
+  } else {
+    statusEl.innerHTML = `
+      <div class="small" style="margin-bottom:8px;">
+        ⚠️ <strong>Noch kein Gemini API-Key hinterlegt.</strong><br>
+        Für die echte KI-Fotoanalyse brauchst du einen kostenlosen <strong>Google Gemini API-Key</strong> (von <em>aistudio.google.com/apikey</em>).
+      </div>
+      <button type="button" id="btn-goto-apikey" class="btn btn-primary btn-sm" style="width:100%;">🔑 API-Key jetzt eintragen</button>
+    `;
+    demoBtn.classList.remove('hidden');
+    document.getElementById('btn-goto-apikey').addEventListener('click', async () => {
+      closeScanSheet();
+      await switchView('settings');
+      document.getElementById('input-api-key').focus();
+    });
+  }
+
+  document.getElementById('sheet-scan').classList.add('open');
+}
+
+function closeScanSheet() {
+  document.getElementById('sheet-scan').classList.remove('open');
+}
+
+async function runPhotoScan(file) {
+  const settings = getSettings();
+  if (!settings.apiKey) {
+    closeScanSheet();
+    await switchView('settings');
+    showToast('Bitte zuerst deinen Gemini API-Schlüssel unter Profil eintragen (oder Demo-Scan nutzen).');
+    return;
+  }
+
+  document.getElementById('scan-step-capture').classList.add('hidden');
+  document.getElementById('scan-step-loading').classList.remove('hidden');
+  document.getElementById('scan-step-review').classList.add('hidden');
+
+  try {
+    const { base64, mimeType, dataUrl, thumbDataUrl } = await compressImageFile(file);
+    const hint = document.getElementById('scan-hint').value.trim();
+    const analysis = await analyzeFoodPhoto({
+      base64,
+      mimeType,
+      apiKey: settings.apiKey,
+      model: settings.model || 'gemini-helium',
+      hint
+    });
+
+    pendingScan = {
+      ...analysis,
+      source: 'ai_scan',
+      previewUrl: dataUrl,
+      imageThumb: thumbDataUrl
+    };
+    pendingBaseItems = structuredClone(analysis.items);
+    showScanReview();
+  } catch (err) {
+    document.getElementById('scan-step-loading').classList.add('hidden');
+    document.getElementById('scan-step-capture').classList.remove('hidden');
+    showToast(`Analyse fehlgeschlagen: ${err.message}`);
+  }
+}
+
+function scaleItem(baseItem, factor) {
+  const f = Math.max(0.05, factor);
+  return {
+    ...baseItem,
+    weightGrams: Math.max(1, Math.round(baseItem.weightGrams * f)),
+    calories: Math.round(baseItem.calories * f),
+    protein: Math.round(baseItem.protein * f * 10) / 10,
+    carbs: Math.round(baseItem.carbs * f * 10) / 10,
+    sugar: Math.round(baseItem.sugar * f * 10) / 10,
+    fat: Math.round(baseItem.fat * f * 10) / 10,
+    saturatedFat: Math.round(baseItem.saturatedFat * f * 10) / 10,
+    fiber: Math.round(baseItem.fiber * f * 10) / 10,
+    salt: Math.round(baseItem.salt * f * 100) / 100
+  };
+}
+
+function showScanReview() {
+  document.getElementById('scan-step-capture').classList.add('hidden');
+  document.getElementById('scan-step-loading').classList.add('hidden');
+  document.getElementById('scan-step-review').classList.remove('hidden');
+
+  const imgEl = document.getElementById('scan-review-img');
+  if (pendingScan.previewUrl) {
+    imgEl.src = pendingScan.previewUrl;
+    imgEl.classList.remove('hidden');
+  } else {
+    imgEl.classList.add('hidden');
+  }
+
+  const warnEl = document.getElementById('scan-warning');
+  if (!pendingScan.isFood) {
+    warnEl.textContent = '⚠️ Die KI hat auf diesem Foto kein eindeutiges Essen erkannt. Du kannst den Scan unten verwerfen.';
+    warnEl.classList.remove('hidden');
+  } else {
+    warnEl.classList.add('hidden');
+  }
+
+  document.getElementById('review-title').value = pendingScan.title;
+  document.getElementById('review-meal-type').value = pendingScan.suggestedMealType || guessMealTypeByTime();
+  document.getElementById('review-confidence').innerHTML = `
+    Schätzsicherheit: <strong>${pendingScan.confidence}%</strong><br>
+    ${escapeHtml(pendingScan.portionReason)}
+  `;
+
+  renderScanReviewDetails();
+}
+
+function renderScanReviewDetails() {
+  const itemsEl = document.getElementById('review-items-list');
+  itemsEl.innerHTML = pendingScan.items
+    .map(
+      (it, idx) => `
+      <div class="component-card">
+        <div class="component-top">
+          <strong>${escapeHtml(it.name)}</strong>
+          <button type="button" class="btn btn-danger btn-sm remove-comp-btn" data-idx="${idx}" title="Zutat entfernen">✕</button>
+        </div>
+        <div class="component-weight-row">
+          <span>Menge:</span>
+          <input type="number" class="weight-input comp-weight-input" data-idx="${idx}" value="${it.weightGrams}" inputmode="numeric" />
+          <span>g</span>
+          <span style="margin-left:auto;"><strong>${it.calories} kcal</strong></span>
+        </div>
+        <div class="small text-dim">
+          P ${it.protein}g · K ${it.carbs}g · F ${it.fat}g · Ballaststoffe ${it.fiber}g
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  itemsEl.querySelectorAll('.remove-comp-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx);
+      pendingScan.items.splice(idx, 1);
+      pendingBaseItems.splice(idx, 1);
+      renderScanReviewDetails();
+    });
+  });
+
+  itemsEl.querySelectorAll('.comp-weight-input').forEach((inp) => {
+    inp.addEventListener('change', () => {
+      const idx = Number(inp.dataset.idx);
+      const newG = Math.max(1, Number(inp.value || 1));
+      const base = pendingBaseItems[idx];
+      if (base && base.weightGrams > 0) {
+        pendingScan.items[idx] = scaleItem(base, newG / base.weightGrams);
+        renderScanReviewDetails();
+      }
+    });
+  });
+
+  const totals = sumItemsNutrients(pendingScan.items);
+  document.getElementById('review-nutrients-grid').innerHTML = `
+    <div class="nutrient-box"><div class="lbl">Gesamtgewicht</div><div class="val">${totals.weightGrams} g</div></div>
+    <div class="nutrient-box"><div class="lbl">Kalorien</div><div class="val">${totals.calories} kcal</div></div>
+    <div class="nutrient-box"><div class="lbl">Eiweiß</div><div class="val">${totals.protein} g</div></div>
+    <div class="nutrient-box"><div class="lbl">Kohlenhydrate (Zucker)</div><div class="val">${totals.carbs} g (${totals.sugar} g)</div></div>
+    <div class="nutrient-box"><div class="lbl">Fett (gesättigt)</div><div class="val">${totals.fat} g (${totals.saturatedFat} g)</div></div>
+    <div class="nutrient-box"><div class="lbl">Ballaststoffe · Salz</div><div class="val">${totals.fiber} g · ${totals.salt} g</div></div>
+  `;
+
+  document.getElementById('review-micro-chips').innerHTML = (pendingScan.micronutrients || [])
+    .map((m) => `<span class="chip">${escapeHtml(m.name)}: <strong>${m.amount} ${escapeHtml(m.unit)}</strong> (${m.dailyValuePct}%)</span>`)
+    .join('');
+}
+
+async function savePendingScan() {
+  if (!pendingScan) return;
+  const totals = sumItemsNutrients(pendingScan.items);
+  const now = new Date();
+  const meal = {
+    id: `meal_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    dateKey: currentDateKey,
+    time: now.toTimeString().slice(0, 5),
+    createdAt: Date.now(),
+    mealType: document.getElementById('review-meal-type').value,
+    title: document.getElementById('review-title').value.trim() || pendingScan.title,
+    description: pendingScan.description,
+    source: pendingScan.source,
+    confidence: pendingScan.confidence,
+    portionReason: pendingScan.portionReason,
+    imageThumb: pendingScan.imageThumb || '',
+    totalWeightGrams: totals.weightGrams,
+    nutrients: totals,
+    micronutrients: pendingScan.micronutrients || [],
+    items: pendingScan.items
+  };
+  await addMeal(meal);
+  closeScanSheet();
+  await renderDiary();
+  showToast(`„${meal.title}“ gespeichert`);
+}
+
+/* ---------------- MANUAL ENTRY ---------------- */
+function bindManualForm() {
+  document.getElementById('btn-open-manual').addEventListener('click', () => {
+    document.getElementById('manual-meal-type').value = guessMealTypeByTime();
+    document.getElementById('sheet-manual').classList.add('open');
+  });
+  document.getElementById('btn-close-manual').addEventListener('click', () => {
+    document.getElementById('sheet-manual').classList.remove('open');
+  });
+  document.getElementById('form-manual').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const now = new Date();
+    const meal = {
+      id: `meal_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      dateKey: currentDateKey,
+      time: now.toTimeString().slice(0, 5),
+      createdAt: Date.now(),
+      mealType: document.getElementById('manual-meal-type').value,
+      title: document.getElementById('manual-title').value.trim(),
+      description: 'Manueller Eintrag',
+      source: 'manual',
+      confidence: 100,
+      portionReason: '',
+      imageThumb: '',
+      totalWeightGrams: Number(document.getElementById('manual-weight').value || 0),
+      nutrients: {
+        calories: Number(document.getElementById('manual-kcal').value || 0),
+        protein: Number(document.getElementById('manual-protein').value || 0),
+        carbs: Number(document.getElementById('manual-carbs').value || 0),
+        fat: Number(document.getElementById('manual-fat').value || 0),
+        fiber: Number(document.getElementById('manual-fiber').value || 0),
+        sugar: Number(document.getElementById('manual-sugar').value || 0),
+        saturatedFat: 0,
+        salt: 0
+      },
+      micronutrients: [],
+      items: []
+    };
+    await addMeal(meal);
+    e.target.reset();
+    document.getElementById('sheet-manual').classList.remove('open');
+    await renderDiary();
+    showToast(`„${meal.title}“ eingetragen`);
+  });
+}
+
+/* ---------------- DETAIL SHEET ---------------- */
+function bindDetailSheet() {
+  document.getElementById('btn-close-detail').addEventListener('click', () => {
+    document.getElementById('sheet-detail').classList.remove('open');
+  });
+}
+
+function openDetailSheet(meal) {
+  document.getElementById('detail-title').textContent = meal.title;
+  const n = meal.nutrients || {};
+  const body = document.getElementById('detail-body');
+  body.innerHTML = `
+    ${meal.imageThumb ? `<img src="${meal.imageThumb}" class="scan-preview-img" alt="" />` : ''}
+    <div class="small text-dim" style="margin-bottom:10px;">
+      ${formatDateLabel(meal.dateKey)} · ${meal.time || ''} · ${MEAL_LABELS[meal.mealType]?.label || ''}
+      ${meal.source === 'ai_scan' ? `· KI-Scan (${meal.confidence}% Sicherheit)` : ''}
+    </div>
+    ${meal.portionReason ? `<p class="small text-dim" style="margin-top:0;">${escapeHtml(meal.portionReason)}</p>` : ''}
+    <div class="nutrient-grid">
+      <div class="nutrient-box"><div class="lbl">Kalorien</div><div class="val">${Math.round(n.calories || 0)} kcal</div></div>
+      <div class="nutrient-box"><div class="lbl">Gewicht</div><div class="val">${meal.totalWeightGrams || 0} g</div></div>
+      <div class="nutrient-box"><div class="lbl">Eiweiß</div><div class="val">${n.protein || 0} g</div></div>
+      <div class="nutrient-box"><div class="lbl">Kohlenhydrate (Zucker)</div><div class="val">${n.carbs || 0} g (${n.sugar || 0} g)</div></div>
+      <div class="nutrient-box"><div class="lbl">Fett (gesättigt)</div><div class="val">${n.fat || 0} g (${n.saturatedFat || 0} g)</div></div>
+      <div class="nutrient-box"><div class="lbl">Ballaststoffe · Salz</div><div class="val">${n.fiber || 0} g · ${n.salt || 0} g</div></div>
+    </div>
+    ${
+      meal.items?.length
+        ? `<div class="card-title" style="font-size:14px; margin:12px 0 6px;">Bestandteile</div>
+           ${meal.items
+             .map(
+               (it) => `<div class="component-card"><div class="component-top"><span>${escapeHtml(it.name)}</span><strong>${it.weightGrams} g · ${it.calories} kcal</strong></div></div>`
+             )
+             .join('')}`
+        : ''
+    }
+    ${
+      meal.micronutrients?.length
+        ? `<div class="micro-chips">${meal.micronutrients
+            .map((m) => `<span class="chip">${escapeHtml(m.name)}: <strong>${m.amount} ${escapeHtml(m.unit)}</strong> (${m.dailyValuePct}%)</span>`)
+            .join('')}</div>`
+        : ''
+    }
+    <button id="btn-detail-delete" class="btn btn-danger" style="width:100%; margin-top:16px;">
+      🗑️ Fehlerhaften Eintrag / Scan löschen
+    </button>
+  `;
+
+  document.getElementById('btn-detail-delete').addEventListener('click', async () => {
+    document.getElementById('sheet-detail').classList.remove('open');
+    await removeMealWithUndo(meal);
+  });
+
+  document.getElementById('sheet-detail').classList.add('open');
+}
+
+/* ---------------- ANALYTICS & INSIGHTS ---------------- */
+async function renderAnalytics() {
+  document.querySelectorAll('.range-btn').forEach((btn) => {
+    btn.classList.toggle('btn-primary', Number(btn.dataset.days) === analyticsDays);
+    btn.classList.toggle('btn-secondary', Number(btn.dataset.days) !== analyticsDays);
+    btn.onclick = async () => {
+      analyticsDays = Number(btn.dataset.days);
+      await renderAnalytics();
+    };
+  });
+
+  const settings = getSettings();
+  const allMeals = await getAllMeals();
+  const today = toDateKey(new Date());
+
+  const dayList = [];
+  for (let i = analyticsDays - 1; i >= 0; i--) {
+    const dk = shiftDateKey(today, -i);
+    const [, m, d] = dk.split('-');
+    dayList.push({ dateKey: dk, shortLabel: `${d}.${m}`, calories: 0, protein: 0, carbs: 0, fat: 0 });
+  }
+  const dayMap = Object.fromEntries(dayList.map((d) => [d.dateKey, d]));
+
+  const mealTotals = { breakfast: 0, lunch: 0, dinner: 0, snack: 0 };
+  const dishCounts = {};
+  let totalP = 0;
+  let totalC = 0;
+  let totalF = 0;
+
+  for (const meal of allMeals) {
+    const bucket = dayMap[meal.dateKey];
+    if (!bucket) continue;
+    const n = meal.nutrients || {};
+    bucket.calories += Number(n.calories || 0);
+    bucket.protein += Number(n.protein || 0);
+    bucket.carbs += Number(n.carbs || 0);
+    bucket.fat += Number(n.fat || 0);
+    totalP += Number(n.protein || 0);
+    totalC += Number(n.carbs || 0);
+    totalF += Number(n.fat || 0);
+    if (mealTotals[meal.mealType] !== undefined) {
+      mealTotals[meal.mealType] += Number(n.calories || 0);
+    }
+    const key = (meal.title || '').trim();
+    if (key) dishCounts[key] = (dishCounts[key] || 0) + 1;
+  }
+
+  const activeDays = dayList.filter((d) => d.calories > 0);
+  const avgKcal = activeDays.length ? Math.round(activeDays.reduce((s, d) => s + d.calories, 0) / activeDays.length) : 0;
+  const avgProt = activeDays.length ? Math.round(activeDays.reduce((s, d) => s + d.protein, 0) / activeDays.length) : 0;
+  const onTarget = activeDays.filter((d) => Math.abs(d.calories - settings.goals.calories) <= settings.goals.calories * 0.15).length;
+
+  document.getElementById('analytics-kpis').innerHTML = `
+    <div class="stat-tile"><div class="lbl">Ø Kalorien / Tag</div><div class="val">${avgKcal} kcal</div></div>
+    <div class="stat-tile"><div class="lbl">Ø Eiweiß / Tag</div><div class="val">${avgProt} g</div></div>
+    <div class="stat-tile"><div class="lbl">Erfasste Tage</div><div class="val">${activeDays.length} / ${analyticsDays}</div></div>
+    <div class="stat-tile"><div class="lbl">Im Zielbereich (±15%)</div><div class="val">${onTarget} Tage</div></div>
+  `;
+
+  document.getElementById('analytics-trend-chart').innerHTML = renderCalorieTrendChart(dayList, settings.goals.calories);
+  document.getElementById('analytics-macro-donut').innerHTML = renderMacroDonut(totalP, totalC, totalF);
+  document.getElementById('analytics-meal-dist').innerHTML = renderMealDistributionBars(mealTotals);
+
+  const topDishes = Object.entries(dishCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+  document.getElementById('analytics-patterns').innerHTML =
+    topDishes.length === 0
+      ? `<div class="empty-chart">Erfasse ein paar Mahlzeiten, um Muster zu erkennen.</div>`
+      : topDishes
+          .map(
+            ([name, count]) =>
+              `<div class="dist-head" style="padding:6px 0; border-bottom:1px solid var(--border);">
+                <span>${escapeHtml(name)}</span><strong>${count}×</strong>
+              </div>`
+          )
+          .join('');
+}
+
+/* ---------------- SETTINGS & BACKUP ---------------- */
+let draftCustomIconDataUrl = '';
+
+function applySavedBranding() {
+  const s = getSettings();
+  const b = s.branding || {};
+  const appName = b.appName || 'NutriLens';
+  const accent = b.accentColor || '#10b981';
+  const iconUrl = b.iconDataUrl || './icons/apple-touch-icon.png';
+
+  document.documentElement.style.setProperty('--accent', accent);
+  const brandSpan = document.querySelector('.brand span');
+  if (brandSpan) brandSpan.textContent = appName;
+  document.title = `${appName} — KI Ernährungstagebuch`;
+  const titleMeta = document.getElementById('apple-title-meta');
+  if (titleMeta) titleMeta.setAttribute('content', appName);
+  const themeMeta = document.getElementById('theme-color-meta');
+  if (themeMeta) themeMeta.setAttribute('content', accent);
+  const iconLink = document.getElementById('apple-touch-icon-link');
+  if (iconLink) iconLink.setAttribute('href', iconUrl);
+}
+
+function generateEmojiIconDataUrl(emoji, bgHex) {
+  const c = document.createElement('canvas');
+  c.width = 180;
+  c.height = 180;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgHex || '#10b981';
+  ctx.fillRect(0, 0, 180, 180);
+  ctx.font = '104px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(emoji, 90, 96);
+  return c.toDataURL('image/png');
+}
+
+function cropImageToIconDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Ungültiges Bild.'));
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 180, 180);
+        resolve(c.toDataURL('image/png'));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadSettingsForm() {
+  const s = getSettings();
+  const b = s.branding || {};
+  document.getElementById('input-api-key').value = s.apiKey || '';
+  document.getElementById('select-model').value = s.model || 'gemini-helium';
+  document.getElementById('goal-calories').value = s.goals.calories;
+  document.getElementById('goal-protein').value = s.goals.protein;
+  document.getElementById('goal-carbs').value = s.goals.carbs;
+  document.getElementById('goal-fat').value = s.goals.fat;
+  document.getElementById('goal-fiber').value = s.goals.fiber;
+  document.getElementById('goal-water').value = s.goals.waterMl;
+
+  draftCustomIconDataUrl = b.iconDataUrl || '';
+  document.getElementById('input-app-name').value = b.appName || 'NutriLens';
+  document.getElementById('input-accent-color').value = b.accentColor || '#10b981';
+  document.getElementById('custom-icon-preview').src = draftCustomIconDataUrl || './icons/apple-touch-icon.png';
+}
+
+function bindSettings() {
+  document.getElementById('btn-save-api').addEventListener('click', () => {
+    const s = getSettings();
+    s.apiKey = document.getElementById('input-api-key').value.trim();
+    s.model = document.getElementById('select-model').value;
+    saveSettings(s);
+    showToast('KI-Einstellungen gespeichert');
+  });
+
+  document.getElementById('input-custom-icon').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      draftCustomIconDataUrl = await cropImageToIconDataUrl(file);
+      document.getElementById('custom-icon-preview').src = draftCustomIconDataUrl;
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  document.getElementById('btn-reset-icon').addEventListener('click', () => {
+    draftCustomIconDataUrl = '';
+    document.getElementById('custom-icon-preview').src = './icons/apple-touch-icon.png';
+  });
+
+  document.querySelectorAll('.emoji-icon-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const color = document.getElementById('input-accent-color').value || '#10b981';
+      draftCustomIconDataUrl = generateEmojiIconDataUrl(btn.dataset.emoji, color);
+      document.getElementById('custom-icon-preview').src = draftCustomIconDataUrl;
+    });
+  });
+
+  document.getElementById('btn-save-branding').addEventListener('click', () => {
+    const s = getSettings();
+    s.branding = {
+      appName: document.getElementById('input-app-name').value.trim() || 'NutriLens',
+      accentColor: document.getElementById('input-accent-color').value || '#10b981',
+      iconDataUrl: draftCustomIconDataUrl || ''
+    };
+    saveSettings(s);
+    applySavedBranding();
+    showToast('App-Icon & Design angewendet! Jetzt in Safari „Zum Home-Bildschirm“ wählen.');
+  });
+
+  document.getElementById('btn-save-goals').addEventListener('click', () => {
+    const s = getSettings();
+    s.goals = {
+      ...s.goals,
+      calories: Number(document.getElementById('goal-calories').value || 2200),
+      protein: Number(document.getElementById('goal-protein').value || 130),
+      carbs: Number(document.getElementById('goal-carbs').value || 240),
+      fat: Number(document.getElementById('goal-fat').value || 70),
+      fiber: Number(document.getElementById('goal-fiber').value || 30),
+      waterMl: Number(document.getElementById('goal-water').value || 2500)
+    };
+    saveSettings(s);
+    showToast('Tagesziele gespeichert');
+  });
+
+  document.getElementById('btn-export-json').addEventListener('click', async () => {
+    const json = await exportBackupJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nutrilens-backup-${toDateKey(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('input-import-json').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const count = await importBackupJSON(text);
+      showToast(`${count} Einträge importiert`);
+      await renderDiary();
+    } catch (err) {
+      showToast(`Import fehlgeschlagen: ${err.message}`);
+    }
+  });
+
+  document.getElementById('btn-clear-all').addEventListener('click', async () => {
+    if (confirm('Wirklich alle gespeicherten Mahlzeiten unwiderruflich löschen?')) {
+      await clearAllMeals();
+      await renderDiary();
+      showToast('Alle Einträge gelöscht');
+    }
+  });
+}
+
+/* ---------------- TOAST & UTILS ---------------- */
+function showToast(msg, actionLabel = '', onAction = null) {
+  const toast = document.getElementById('toast');
+  const msgEl = document.getElementById('toast-msg');
+  const actBtn = document.getElementById('toast-action');
+  msgEl.textContent = msg;
+  if (actionLabel && onAction) {
+    actBtn.textContent = actionLabel;
+    actBtn.classList.remove('hidden');
+    actBtn.onclick = async () => {
+      toast.classList.remove('show');
+      await onAction();
+    };
+  } else {
+    actBtn.classList.add('hidden');
+  }
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
