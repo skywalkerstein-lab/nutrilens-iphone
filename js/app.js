@@ -374,6 +374,10 @@ function openScanSheet() {
     });
   }
 
+  const errBox = document.getElementById('scan-error-box');
+  errBox.classList.add('hidden');
+  errBox.textContent = '';
+
   document.getElementById('sheet-scan').classList.add('open');
 }
 
@@ -393,6 +397,8 @@ async function runPhotoScan(file) {
   document.getElementById('scan-step-capture').classList.add('hidden');
   document.getElementById('scan-step-loading').classList.remove('hidden');
   document.getElementById('scan-step-review').classList.add('hidden');
+  const errBox = document.getElementById('scan-error-box');
+  errBox.classList.add('hidden');
 
   try {
     const { base64, mimeType, dataUrl, thumbDataUrl } = await compressImageFile(file);
@@ -416,6 +422,8 @@ async function runPhotoScan(file) {
   } catch (err) {
     document.getElementById('scan-step-loading').classList.add('hidden');
     document.getElementById('scan-step-capture').classList.remove('hidden');
+    errBox.textContent = `❌ Analyse fehlgeschlagen: ${err.message}`;
+    errBox.classList.remove('hidden');
     showToast(`Analyse fehlgeschlagen: ${err.message}`);
   }
 }

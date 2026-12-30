@@ -72,46 +72,77 @@ const FOOD_ANALYSIS_SCHEMA = {
   ]
 };
 
-export function compressImageFile(file, maxDim = 1280, quality = 0.84) {
+export async function compressImageFile(file, maxDim = 1024, quality = 0.8) {
+  let bitmap = null;
+  let objectUrl = null;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      bitmap = await createImageBitmap(file);
+    }
+  } catch {
+    bitmap = null;
+  }
+
+  if (bitmap) {
+    try {
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      const base64 = dataUrl.split(',')[1];
+
+      const tScale = Math.min(1, 320 / Math.max(bitmap.width, bitmap.height));
+      const tw = Math.max(1, Math.round(bitmap.width * tScale));
+      const th = Math.max(1, Math.round(bitmap.height * tScale));
+      const tCanvas = document.createElement('canvas');
+      tCanvas.width = tw;
+      tCanvas.height = th;
+      tCanvas.getContext('2d').drawImage(bitmap, 0, 0, tw, th);
+      const thumbDataUrl = tCanvas.toDataURL('image/jpeg', 0.7);
+      return { base64, mimeType: 'image/jpeg', dataUrl, thumbDataUrl };
+    } finally {
+      bitmap.close?.();
+    }
+  }
+
+  // Fallback via ObjectURL + Image
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Bildformat wird nicht unterstützt.'));
-      img.onload = () => {
-        // Full analysis image
+    objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Bildformat wird nicht unterstützt.'));
+    };
+    img.onload = () => {
+      try {
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         const dataUrl = canvas.toDataURL('image/jpeg', quality);
         const base64 = dataUrl.split(',')[1];
 
-        // Lightweight thumbnail for IndexedDB history
-        const tScale = Math.min(1, 360 / Math.max(img.width, img.height));
-        const tw = Math.round(img.width * tScale);
-        const th = Math.round(img.height * tScale);
+        const tScale = Math.min(1, 320 / Math.max(img.width, img.height));
+        const tw = Math.max(1, Math.round(img.width * tScale));
+        const th = Math.max(1, Math.round(img.height * tScale));
         const tCanvas = document.createElement('canvas');
         tCanvas.width = tw;
         tCanvas.height = th;
         tCanvas.getContext('2d').drawImage(img, 0, 0, tw, th);
-        const thumbDataUrl = tCanvas.toDataURL('image/jpeg', 0.72);
-
-        resolve({
-          base64,
-          mimeType: 'image/jpeg',
-          dataUrl,
-          thumbDataUrl
-        });
-      };
-      img.src = reader.result;
+        const thumbDataUrl = tCanvas.toDataURL('image/jpeg', 0.7);
+        resolve({ base64, mimeType: 'image/jpeg', dataUrl, thumbDataUrl });
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
     };
-    reader.readAsDataURL(file);
+    img.src = objectUrl;
   });
 }
 
@@ -134,25 +165,43 @@ Analysiere das Foto des Essens auf Deutsch:
 Aktuelle Tageszeit: ${timeContext}.
 ${hint ? `Zusätzlicher Hinweis vom Nutzer: "${hint}"` : ''}`;
 
-  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey.trim()
-    },
-    body: JSON.stringify({
-      model,
-      input: [
-        { type: 'text', text: promptText },
-        { type: 'image', data: base64, mime_type: mimeType }
-      ],
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: FOOD_ANALYSIS_SCHEMA
-      }
-    })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+  let response;
+  try {
+    response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey.trim()
+      },
+      body: JSON.stringify({
+        model,
+        store: false,
+        input: [
+          { type: 'text', text: promptText },
+          { type: 'image', data: base64, mime_type: mimeType }
+        ],
+        generation_config: {
+          thinking_level: 'low'
+        },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: FOOD_ANALYSIS_SCHEMA
+        }
+      })
+    });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Zeitüberschreitung (45s) – bitte Internetverbindung prüfen und erneut versuchen.');
+    }
+    throw new Error(`Netzwerkfehler: ${err.message}`);
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     let msg = `API Fehler (${response.status})`;
@@ -164,14 +213,23 @@ ${hint ? `Zusätzlicher Hinweis vom Nutzer: "${hint}"` : ''}`;
   }
 
   const data = await response.json();
-  const rawText = (data.outputs || [])
+  let rawText = (data.outputs || [])
     .filter((o) => o.type === 'text' && typeof o.text === 'string')
     .map((o) => o.text)
     .join('\n')
     .trim();
 
+  if (!rawText && Array.isArray(data.steps)) {
+    rawText = data.steps
+      .flatMap((s) => s.content || s.outputs || [])
+      .filter((o) => o && o.type === 'text' && typeof o.text === 'string')
+      .map((o) => o.text)
+      .join('\n')
+      .trim();
+  }
+
   if (!rawText) {
-    throw new Error('Die KI hat keine auswertbare Antwort geliefert.');
+    throw new Error(`Keine Text-Antwort von Gemini erhalten (Status: ${data.status || 'unbekannt'}).`);
   }
 
   const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
