@@ -165,8 +165,49 @@ Analysiere das Foto des Essens auf Deutsch:
 Aktuelle Tageszeit: ${timeContext}.
 ${hint ? `Zusätzlicher Hinweis vom Nutzer: "${hint}"` : ''}`;
 
+  const fallbackModels = [model, 'gemini-3.5-flash-lite', 'gemini-4-neon'].filter(
+    (m, i, arr) => m && arr.indexOf(m) === i
+  );
+
+  let lastError = null;
+  for (let attempt = 0; attempt < fallbackModels.length; attempt++) {
+    const activeModel = fallbackModels[attempt];
+    try {
+      return await callInteractionsOnce({
+        activeModel,
+        apiKey,
+        promptText,
+        base64,
+        mimeType
+      });
+    } catch (err) {
+      lastError = err;
+      const msg = (err.message || '').toLowerCase();
+      const isTransient =
+        err.status === 429 ||
+        err.status === 503 ||
+        err.status === 500 ||
+        msg.includes('demand') ||
+        msg.includes('overload') ||
+        msg.includes('unavailable') ||
+        msg.includes('rate') ||
+        msg.includes('quota');
+      if (!isTransient || attempt === fallbackModels.length - 1) {
+        throw err;
+      }
+      await new Promise((r) => setTimeout(r, 900));
+    }
+  }
+  throw lastError || new Error('Analyse fehlgeschlagen.');
+}
+
+async function callInteractionsOnce({ activeModel, apiKey, promptText, base64, mimeType }) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+  const genConfig = activeModel === 'gemini-3.5-flash-lite'
+    ? { thinking_level: 'minimal' }
+    : { thinking_level: 'low' };
 
   let response;
   try {
@@ -178,15 +219,13 @@ ${hint ? `Zusätzlicher Hinweis vom Nutzer: "${hint}"` : ''}`;
         'x-goog-api-key': apiKey.trim()
       },
       body: JSON.stringify({
-        model,
+        model: activeModel,
         store: false,
         input: [
           { type: 'text', text: promptText },
           { type: 'image', data: base64, mime_type: mimeType }
         ],
-        generation_config: {
-          thinking_level: 'low'
-        },
+        generation_config: genConfig,
         response_format: {
           type: 'text',
           mime_type: 'application/json',
@@ -209,7 +248,9 @@ ${hint ? `Zusätzlicher Hinweis vom Nutzer: "${hint}"` : ''}`;
       const errBody = await response.json();
       msg = errBody?.error?.message || msg;
     } catch {}
-    throw new Error(msg);
+    const apiErr = new Error(msg);
+    apiErr.status = response.status;
+    throw apiErr;
   }
 
   const data = await response.json();
