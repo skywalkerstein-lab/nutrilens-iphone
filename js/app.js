@@ -30,10 +30,10 @@ import {
 } from './meals.js';
 
 const MEAL_LABELS = {
-  breakfast: { label: 'Frühstück', icon: '🥐' },
-  lunch: { label: 'Mittagessen', icon: '🥗' },
-  dinner: { label: 'Abendessen', icon: '🍽️' },
-  snack: { label: 'Snacks', icon: '🍎' }
+  breakfast: { label: 'Frühstück', icon: 'F' },
+  lunch: { label: 'Mittagessen', icon: 'M' },
+  dinner: { label: 'Abendessen', icon: 'A' },
+  snack: { label: 'Snacks', icon: 'S' }
 };
 
 let currentDateKey = toDateKey(new Date());
@@ -227,7 +227,6 @@ async function renderDiary() {
   if (meals.length === 0) {
     listEl.innerHTML = `
       <div class="card empty-state">
-        <div style="font-size:34px; margin-bottom:8px;">🍽️</div>
         <div style="font-weight:700; color:var(--text);">Noch keine Einträge für ${formatDateLabel(currentDateKey)}</div>
         <div class="small" style="margin-top:4px;">Fotografiere dein Essen oder trage eine Mahlzeit manuell ein.</div>
       </div>
@@ -249,7 +248,7 @@ async function renderDiary() {
       return `
         <div class="meal-group">
           <div class="meal-group-header">
-            <span>${meta.icon} ${meta.label}</span>
+            <span>${meta.label}</span>
             <span>${Math.round(groupKcal)} kcal</span>
           </div>
           ${arr
@@ -259,7 +258,7 @@ async function renderDiary() {
               ${
                 m.imageThumb
                   ? `<img class="meal-thumb" src="${m.imageThumb}" alt="" />`
-                  : `<div class="meal-thumb">${meta.icon}</div>`
+                  : `<div class="meal-thumb" style="font-size:16px; font-weight:700; color:var(--text-dim);">${meta.icon}</div>`
               }
               <div class="meal-info">
                 <div class="meal-title">${escapeHtml(m.title)}</div>
@@ -272,7 +271,7 @@ async function renderDiary() {
                   <div class="meal-kcal">${Math.round(m.nutrients?.calories || 0)}</div>
                   <div class="small text-dim">kcal</div>
                 </div>
-                <button class="meal-delete-btn" data-delete-id="${m.id}" title="Fehlerhaften Eintrag entfernen" aria-label="Löschen">🗑️</button>
+                <button class="meal-delete-btn" data-delete-id="${m.id}" title="Fehlerhaften Eintrag entfernen" aria-label="Löschen">✕</button>
               </div>
             </div>
           `
@@ -363,15 +362,15 @@ function openScanSheet() {
   const statusEl = document.getElementById('scan-api-status');
   const demoBtn = document.getElementById('btn-demo-scan');
   if (settings.apiKey && settings.apiKey.trim()) {
-    statusEl.innerHTML = `<div class="small">✅ <strong>KI-Analyse aktiv</strong> (${escapeHtml(settings.model || 'gemini-helium')}) – Foto machen und sofort auswerten.</div>`;
+    statusEl.innerHTML = `<div class="small"><strong>KI-Analyse aktiv</strong> (${escapeHtml(settings.model || 'gemini-helium')}) – Foto machen und sofort auswerten.</div>`;
     demoBtn.classList.add('hidden');
   } else {
     statusEl.innerHTML = `
       <div class="small" style="margin-bottom:8px;">
-        ⚠️ <strong>Noch kein Gemini API-Key hinterlegt.</strong><br>
+        <strong>Noch kein Gemini API-Key hinterlegt.</strong><br>
         Für die echte KI-Fotoanalyse brauchst du einen kostenlosen <strong>Google Gemini API-Key</strong> (von <em>aistudio.google.com/apikey</em>).
       </div>
-      <button type="button" id="btn-goto-apikey" class="btn btn-primary btn-sm" style="width:100%;">🔑 API-Key jetzt eintragen</button>
+      <button type="button" id="btn-goto-apikey" class="btn btn-primary btn-sm" style="width:100%;">API-Key jetzt eintragen</button>
     `;
     demoBtn.classList.remove('hidden');
     document.getElementById('btn-goto-apikey').addEventListener('click', async () => {
@@ -659,7 +658,7 @@ function openDetailSheet(meal) {
         : ''
     }
     <button id="btn-detail-delete" class="btn btn-danger" style="width:100%; margin-top:16px;">
-      🗑️ Fehlerhaften Eintrag / Scan löschen
+      Fehlerhaften Eintrag / Scan löschen
     </button>
   `;
 
@@ -704,8 +703,8 @@ async function renderMealsView() {
 
   document.getElementById('meals-gap-summary').innerHTML = `
     <div class="card-title-row" style="margin-bottom:8px;">
-      <h2 class="card-title">🎯 Heute noch offen</h2>
-      <span class="small text-accent" style="font-weight:700;">${activeMeta.icon} ${activeMeta.label}</span>
+      <h2 class="card-title">Heute noch offen</h2>
+      <span class="small text-accent" style="font-weight:700;">${activeMeta.label}</span>
     </div>
     <div class="micro-chips" style="margin-top:0; padding-top:0; border-top:none;">
       <span class="chip">Kalorien: <strong>${remaining.calories} kcal</strong></span>
@@ -737,7 +736,7 @@ async function renderMealsView() {
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div>
               <div class="small text-accent" style="font-weight:700; margin-bottom:2px;">
-                ${idx === 0 ? '⭐ Beste Nährwert-Deckung · ' : ''}${m.prepMinutes} Min · ~${m.weightGrams} g
+                ${idx === 0 ? 'Beste Deckung · ' : ''}${m.prepMinutes} Min · ~${m.weightGrams} g
               </div>
               <h3 class="card-title" style="margin:0;">${escapeHtml(m.title)}</h3>
             </div>
@@ -756,18 +755,18 @@ async function renderMealsView() {
 
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
             <a href="${links.tiktok}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">
-              🎵 TikTok Videos
+              TikTok
             </a>
             <a href="${links.youtube}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">
-              ▶️ YouTube
+              YouTube
             </a>
             <a href="${links.chefkoch}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">
-              📖 Rezept
+              Rezept
             </a>
           </div>
 
           <button type="button" class="btn btn-primary btn-sm log-suggested-btn" data-rec-id="${m.id}" style="width:100%; margin-top:10px;">
-            ✓ Für heute eintragen
+            Für heute eintragen
           </button>
         </div>
       `;
@@ -941,7 +940,7 @@ function applySavedBranding() {
   if (tabIconEl) {
     tabIconEl.innerHTML = prof.avatarDataUrl
       ? `<img src="${prof.avatarDataUrl}" class="tab-avatar" alt="Profil" />`
-      : '👤';
+      : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
   }
 
   const styleMap = {

@@ -10,26 +10,31 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=14" />
+  <link rel="stylesheet" href="./css/styles.css?v=15" />
 </head>
 <body>
   <header class="app-header">
     <div class="header-top">
       <div class="brand">
-        <div class="brand-badge">🥗</div>
+        <div class="brand-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        </div>
         <span>NutriLens</span>
       </div>
       <button id="btn-today-jump" class="btn btn-secondary btn-sm hidden">Heute</button>
     </div>
 
     <div id="date-nav-bar" class="date-nav">
-      <button id="btn-prev-day" class="icon-btn" aria-label="Vorheriger Tag">◀</button>
+      <button id="btn-prev-day" class="icon-btn" aria-label="Vorheriger Tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
       <label class="date-pill" for="date-picker-input">
         <span id="date-label">Heute</span>
-        <span class="text-dim small">📅</span>
         <input id="date-picker-input" type="date" />
       </label>
-      <button id="btn-next-day" class="icon-btn" aria-label="Nächster Tag">▶</button>
+      <button id="btn-next-day" class="icon-btn" aria-label="Nächster Tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
     </div>
   </header>
 
@@ -40,7 +45,7 @@
 
       <div id="water-card" class="card water-card">
         <div>
-          <div class="card-title">💧 Wasser</div>
+          <div class="card-title">Wasser</div>
           <div id="water-text" class="small text-dim">0 / 2500 ml</div>
         </div>
         <div class="water-actions">
@@ -51,8 +56,8 @@
       </div>
 
       <div class="quick-actions">
-        <button id="btn-open-scan" class="btn btn-primary">📸 Essen scannen</button>
-        <button id="btn-open-manual" class="btn btn-secondary">✏️ Manuell</button>
+        <button id="btn-open-scan" class="btn btn-primary">Essen scannen</button>
+        <button id="btn-open-manual" class="btn btn-secondary">Manuell eintragen</button>
       </div>
 
       <div id="meals-list-container"></div>
@@ -63,14 +68,14 @@
       <div id="meals-gap-summary" class="card"></div>
       <div class="card">
         <div class="card-title-row" style="margin-bottom:8px;">
-          <h2 class="card-title">Passende Tageszeit</h2>
+          <h2 class="card-title">Tageszeit</h2>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;" id="meals-type-pills">
-          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="auto">🕒 Jetzt passend</button>
-          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="breakfast">🥐 Frühstück</button>
-          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="lunch">🥗 Mittag</button>
-          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="dinner">🍽️ Abend</button>
-          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="snack">🍎 Snack</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="auto">Jetzt passend</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="breakfast">Frühstück</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="lunch">Mittagessen</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="dinner">Abendessen</button>
+          <button type="button" class="btn btn-sm btn-secondary meal-filter-btn" data-type="snack">Snack</button>
         </div>
       </div>
       <div id="meals-suggestions-list" class="cards-stack"></div>
@@ -130,7 +135,7 @@
             <div style="flex:1;">
               <h2 class="card-title" style="margin:0 0 6px;">Mein Profil</h2>
               <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-                📷 Profilbild wählen
+                Profilbild wählen
                 <input id="input-profile-avatar" type="file" accept="image/*" class="hidden" />
               </label>
             </div>
@@ -171,22 +176,22 @@
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="profile-goal-type">Was möchtest du erreichen?</label>
+            <label class="form-label" for="profile-goal-type">Ziel</label>
             <select id="profile-goal-type" class="select">
-              <option value="maintain">⚖️ Gewicht halten &amp; gesund ernähren</option>
-              <option value="fat_loss">🔥 Fettabbau / Abnehmen (−450 kcal)</option>
-              <option value="recomp">✨ Body Recomp (Fett weg &amp; Muskeln halten)</option>
-              <option value="lean_bulk">💪 Sauberer Muskelaufbau (+300 kcal)</option>
-              <option value="bulk">🏋️ Starker Muskelaufbau (+500 kcal)</option>
+              <option value="maintain">Gewicht halten</option>
+              <option value="fat_loss">Fettabbau / Abnehmen (−450 kcal)</option>
+              <option value="recomp">Body Recomp (Fett weg &amp; Muskeln halten)</option>
+              <option value="lean_bulk">Sauberer Muskelaufbau (+300 kcal)</option>
+              <option value="bulk">Starker Muskelaufbau (+500 kcal)</option>
             </select>
           </div>
           <button id="btn-save-profile" class="btn btn-primary" style="width:100%;">
-            Daten speichern &amp; Nährwertziele berechnen
+            Daten speichern &amp; Ziele berechnen
           </button>
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:12px;">🎯 Tagesziele</h2>
+          <h2 class="card-title" style="margin-bottom:12px;">Tagesziele</h2>
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label" for="goal-calories">Kalorien (kcal)</label>
@@ -218,7 +223,7 @@
 
         <button id="btn-open-subsettings" type="button" class="card" style="display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; cursor:pointer;">
           <div>
-            <div class="card-title">⚙️ Einstellungen</div>
+            <div class="card-title">Einstellungen</div>
             <div class="small text-dim">Design, KI-API-Key, App-Icon &amp; Backup</div>
           </div>
           <span style="font-size:18px;">›</span>
@@ -232,24 +237,24 @@
         </button>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:8px;">✨ Interface-Stil</h2>
+          <h2 class="card-title" style="margin-bottom:8px;">Interface-Stil</h2>
           <p class="small text-dim" style="margin-top:0;">
             Wähle aus 8 Designs – jederzeit sofort umschaltbar.
           </p>
           <div class="grid-2">
-            <button type="button" id="btn-ui-rich" class="btn btn-primary btn-sm">✨ Studio</button>
-            <button type="button" id="btn-ui-glass" class="btn btn-secondary btn-sm">🔮 Liquid Glass</button>
-            <button type="button" id="btn-ui-clear-glass" class="btn btn-secondary btn-sm">💎 Clear Glass</button>
-            <button type="button" id="btn-ui-yazio" class="btn btn-secondary btn-sm">🌿 Frisch &amp; Bunt</button>
-            <button type="button" id="btn-ui-sunset" class="btn btn-secondary btn-sm">🌅 Sunset Glow</button>
-            <button type="button" id="btn-ui-neon" class="btn btn-secondary btn-sm">⚡ Cyber Neon</button>
-            <button type="button" id="btn-ui-minimal" class="btn btn-secondary btn-sm">🤎 Minimal Warm</button>
-            <button type="button" id="btn-ui-classic" class="btn btn-secondary btn-sm">🧼 Klassisch</button>
+            <button type="button" id="btn-ui-rich" class="btn btn-primary btn-sm">Studio</button>
+            <button type="button" id="btn-ui-glass" class="btn btn-secondary btn-sm">Liquid Glass</button>
+            <button type="button" id="btn-ui-clear-glass" class="btn btn-secondary btn-sm">Clear Glass</button>
+            <button type="button" id="btn-ui-yazio" class="btn btn-secondary btn-sm">Frisch &amp; Bunt</button>
+            <button type="button" id="btn-ui-sunset" class="btn btn-secondary btn-sm">Sunset Glow</button>
+            <button type="button" id="btn-ui-neon" class="btn btn-secondary btn-sm">Cyber Neon</button>
+            <button type="button" id="btn-ui-minimal" class="btn btn-secondary btn-sm">Minimal Warm</button>
+            <button type="button" id="btn-ui-classic" class="btn btn-secondary btn-sm">Klassisch</button>
           </div>
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:10px;">🤖 KI-Fotoanalyse (Gemini API)</h2>
+          <h2 class="card-title" style="margin-bottom:10px;">KI-Fotoanalyse (Gemini API)</h2>
           <p class="small text-dim" style="margin-top:0;">
             Dein API-Schlüssel wird ausschließlich lokal auf deinem iPhone gespeichert. Kostenlosen Schlüssel erstellen unter:
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);">aistudio.google.com/apikey</a>
@@ -270,7 +275,7 @@
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:10px;">🎨 Eigenes App-Icon &amp; Design</h2>
+          <h2 class="card-title" style="margin-bottom:10px;">Eigenes App-Icon &amp; Name</h2>
           <p class="small text-dim" style="margin-top:0;">
             Gestalte dein eigenes iPhone Home-Bildschirm-Icon. Nach dem Speichern einfach in Safari über „Zum Home-Bildschirm“ hinzufügen.
           </p>
@@ -279,7 +284,7 @@
               style="width:68px; height:68px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
             <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
               <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-                🖼️ Eigenes Bild wählen
+                Eigenes Bild wählen
                 <input id="input-custom-icon" type="file" accept="image/*" class="hidden" />
               </label>
               <button id="btn-reset-icon" type="button" class="btn btn-secondary btn-sm">Standard-Icon</button>
@@ -296,21 +301,19 @@
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Oder Emoji-Icon generieren</label>
+            <label class="form-label">Schnell-Icon</label>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="N">N</button>
               <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥗">🥗</button>
               <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🥑">🥑</button>
               <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍎">🍎</button>
-              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🔥">🔥</button>
-              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="💪">💪</button>
-              <button type="button" class="btn btn-secondary btn-sm emoji-icon-btn" data-emoji="🍽️">🍽️</button>
             </div>
           </div>
           <button id="btn-save-branding" class="btn btn-primary" style="width:100%;">Icon &amp; Design anwenden</button>
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:10px;">📱 Auf dem iPhone installieren</h2>
+          <h2 class="card-title" style="margin-bottom:10px;">Auf dem iPhone installieren</h2>
           <ol class="small text-dim" style="padding-left:18px; margin:0; display:flex; flex-direction:column; gap:6px;">
             <li>Öffne diese Seite in <strong>Safari</strong> auf deinem iPhone.</li>
             <li>Tippe unten in der Mitte auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
@@ -320,18 +323,18 @@
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:10px;">🤖 Auf Android installieren (APK)</h2>
+          <h2 class="card-title" style="margin-bottom:10px;">Auf Android installieren (APK)</h2>
           <p class="small text-dim" style="margin-top:0;">
             Lade die fertige Android-App direkt als <strong>.apk</strong> herunter und installiere sie auf deinem Android-Handy (oder nutze in Chrome Menü ⋮ → „App installieren“).
           </p>
           <a href="https://github.com/skywalkerstein-lab/nutrilens-iphone/releases/latest/download/nutrilens.apk"
              class="btn btn-primary" style="width:100%; text-decoration:none;">
-            ⬇️ Android APK herunterladen (.apk)
+            Android APK herunterladen (.apk)
           </a>
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:10px;">💾 Backup &amp; Daten</h2>
+          <h2 class="card-title" style="margin-bottom:10px;">Backup &amp; Daten</h2>
           <div class="grid-2">
             <button id="btn-export-json" class="btn btn-secondary">Export (JSON)</button>
             <label class="btn btn-secondary" style="cursor:pointer;">
@@ -348,23 +351,33 @@
   <!-- BOTTOM TAB BAR -->
   <nav class="tab-bar" aria-label="Hauptnavigation">
     <button class="tab-btn active" data-view="diary">
-      <span class="tab-icon">📖</span>
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
       <span>Tagebuch</span>
     </button>
     <button class="tab-btn" data-view="meals">
-      <span class="tab-icon">🍽️</span>
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      </span>
       <span>Mahlzeiten</span>
     </button>
     <button class="tab-btn scan-tab" id="tab-scan-btn">
-      <span class="tab-icon">📸</span>
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </span>
       <span>Scan</span>
     </button>
     <button class="tab-btn" data-view="analytics">
-      <span class="tab-icon">📊</span>
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </span>
       <span>Übersicht</span>
     </button>
     <button class="tab-btn" data-view="settings" id="tab-profile-btn">
-      <span class="tab-icon" id="tab-profile-icon">👤</span>
+      <span class="tab-icon" id="tab-profile-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </span>
       <span>Profil</span>
     </button>
   </nav>
@@ -374,7 +387,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h2 class="sheet-title">📸 KI-Essensanalyse</h2>
+        <h2 class="sheet-title">KI-Essensanalyse</h2>
         <button class="icon-btn" id="btn-close-scan" aria-label="Schließen">✕</button>
       </div>
 
@@ -388,16 +401,16 @@
         </div>
         <div class="grid-2" style="margin-bottom:10px;">
           <label class="btn btn-primary" style="cursor:pointer;">
-            📷 Kamera
+            Kamera
             <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" />
           </label>
           <label class="btn btn-secondary" style="cursor:pointer;">
-            🖼️ Foto wählen
+            Foto wählen
             <input id="input-gallery" type="file" accept="image/*" class="hidden" />
           </label>
         </div>
         <button id="btn-demo-scan" class="btn btn-secondary" style="width:100%;">
-          ✨ Demo-Scan testen (ohne API-Key)
+          Demo-Scan testen (ohne API-Key)
         </button>
       </div>
 
@@ -450,8 +463,8 @@
         <div id="review-micro-chips" class="micro-chips" style="margin-top:8px;"></div>
 
         <div class="grid-2" style="margin-top:16px;">
-          <button id="btn-discard-scan" class="btn btn-danger">🗑️ Scan verwerfen</button>
-          <button id="btn-save-scan" class="btn btn-primary">✓ Speichern</button>
+          <button id="btn-discard-scan" class="btn btn-danger">Scan verwerfen</button>
+          <button id="btn-save-scan" class="btn btn-primary">Speichern</button>
         </div>
       </div>
     </div>
@@ -462,7 +475,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h2 class="sheet-title">✏️ Manuell eintragen</h2>
+        <h2 class="sheet-title">Manuell eintragen</h2>
         <button class="icon-btn" id="btn-close-manual" aria-label="Schließen">✕</button>
       </div>
       <form id="form-manual">
@@ -511,7 +524,7 @@
             <input id="manual-sugar" class="input" type="number" step="0.1" inputmode="decimal" value="0" />
           </div>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">✓ Eintrag speichern</button>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Eintrag speichern</button>
       </form>
     </div>
   </div>
@@ -534,6 +547,6 @@
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=14"></script>
+  <script type="module" src="./js/app.js?v=15"></script>
 </body>
 </html>
