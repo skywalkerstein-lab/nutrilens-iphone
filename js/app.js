@@ -21,7 +21,8 @@ import {
   renderCalorieRing,
   renderMacroDonut,
   renderCalorieTrendChart,
-  renderMealDistributionBars
+  renderMealDistributionBars,
+  renderGoalCalendar
 } from './charts.js';
 import {
   getSuggestedMealTypeNow,
@@ -39,8 +40,10 @@ const MEAL_LABELS = {
 let currentDateKey = toDateKey(new Date());
 let activeView = 'diary';
 let analyticsDays = 7;
+let calendarMode = 'month';
 let mealFilterType = 'auto';
 let mealDietFilter = 'all';
+let pendingSuggestedMeal = null;
 let pendingScan = null;
 let pendingBaseItems = null;
 let lastDeletedMeal = null;
@@ -60,6 +63,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindScanFlow();
   bindManualForm();
   bindDetailSheet();
+  bindSuggestedSheet();
   bindSettings();
   await renderDiary();
 });
@@ -806,40 +810,100 @@ async function renderMealsView() {
     .join('');
 
   listEl.querySelectorAll('.log-suggested-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       const m = ranked.find((x) => x.id === btn.dataset.recId);
-      if (!m) return;
-      const now = new Date();
-      await addMeal({
-        id: `meal_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        dateKey: todayKey,
-        time: now.toTimeString().slice(0, 5),
-        createdAt: Date.now(),
-        mealType: m.mealType,
-        title: m.title,
-        description: `Empfohlene Mahlzeit (${m.prepMinutes} Min)`,
-        source: 'manual',
-        confidence: 100,
-        portionReason: '',
-        imageThumb: '',
-        totalWeightGrams: m.weightGrams,
-        nutrients: {
-          calories: m.calories,
-          protein: m.protein,
-          carbs: m.carbs,
-          sugar: m.sugar,
-          fat: m.fat,
-          saturatedFat: 0,
-          fiber: m.fiber,
-          salt: m.salt
-        },
-        micronutrients: [],
-        items: []
-      });
-      await renderMealsView();
-      showToast(`„${m.title}“ für heute eingetragen`);
+      if (m) openSuggestedSheet(m);
     });
   });
+}
+
+function bindSuggestedSheet() {
+  const sheet = document.getElementById('sheet-log-suggested');
+  const weightInp = document.getElementById('sug-weight-input');
+
+  document.getElementById('btn-close-suggested').addEventListener('click', () => {
+    sheet.classList.remove('open');
+  });
+
+  weightInp.addEventListener('input', renderSuggestedPreview);
+
+  document.querySelectorAll('.sug-pct-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!pendingSuggestedMeal) return;
+      const pct = Number(btn.dataset.pct || 1);
+      weightInp.value = Math.max(1, Math.round(pendingSuggestedMeal.weightGrams * pct));
+      renderSuggestedPreview();
+    });
+  });
+
+  document.getElementById('btn-sug-photo-scan').addEventListener('click', () => {
+    if (!pendingSuggestedMeal) return;
+    const title = pendingSuggestedMeal.title;
+    sheet.classList.remove('open');
+    openScanSheet();
+    document.getElementById('scan-hint').value = `Gericht: ${title}`;
+  });
+
+  document.getElementById('btn-sug-confirm').addEventListener('click', async () => {
+    if (!pendingSuggestedMeal) return;
+    const m = pendingSuggestedMeal;
+    const grams = Math.max(1, Number(weightInp.value || m.weightGrams));
+    const factor = grams / Math.max(1, m.weightGrams);
+    const todayKey = toDateKey(new Date());
+    const now = new Date();
+
+    await addMeal({
+      id: `meal_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      dateKey: todayKey,
+      time: now.toTimeString().slice(0, 5),
+      createdAt: Date.now(),
+      mealType: m.mealType,
+      title: m.title,
+      description: `Zubereitete Mahlzeit (${grams} g)`,
+      source: 'manual',
+      confidence: 100,
+      portionReason: '',
+      imageThumb: '',
+      totalWeightGrams: grams,
+      nutrients: {
+        calories: Math.round(m.calories * factor),
+        protein: Math.round(m.protein * factor * 10) / 10,
+        carbs: Math.round(m.carbs * factor * 10) / 10,
+        sugar: Math.round(m.sugar * factor * 10) / 10,
+        fat: Math.round(m.fat * factor * 10) / 10,
+        saturatedFat: 0,
+        fiber: Math.round(m.fiber * factor * 10) / 10,
+        salt: Math.round(m.salt * factor * 100) / 100
+      },
+      micronutrients: [],
+      items: []
+    });
+
+    sheet.classList.remove('open');
+    await renderMealsView();
+    showToast(`„${m.title}“ (${grams} g) eingetragen`);
+  });
+}
+
+function openSuggestedSheet(meal) {
+  pendingSuggestedMeal = meal;
+  document.getElementById('sug-sheet-title').textContent = meal.title;
+  document.getElementById('sug-weight-input').value = meal.weightGrams;
+  renderSuggestedPreview();
+  document.getElementById('sheet-log-suggested').classList.add('open');
+}
+
+function renderSuggestedPreview() {
+  if (!pendingSuggestedMeal) return;
+  const m = pendingSuggestedMeal;
+  const grams = Math.max(1, Number(document.getElementById('sug-weight-input').value || m.weightGrams));
+  const f = grams / Math.max(1, m.weightGrams);
+  document.getElementById('sug-nutrients-preview').innerHTML = `
+    <div class="nutrient-box"><div class="lbl">Kalorien</div><div class="val">${Math.round(m.calories * f)} kcal</div></div>
+    <div class="nutrient-box"><div class="lbl">Eiweiß</div><div class="val">${(m.protein * f).toFixed(1)} g</div></div>
+    <div class="nutrient-box"><div class="lbl">Kohlenhydrate</div><div class="val">${(m.carbs * f).toFixed(1)} g</div></div>
+    <div class="nutrient-box"><div class="lbl">Fett · Ballastst.</div><div class="val">${(m.fat * f).toFixed(1)} g · ${(m.fiber * f).toFixed(1)} g</div></div>
+  `;
 }
 
 /* ---------------- ANALYTICS & INSIGHTS ---------------- */
@@ -919,6 +983,25 @@ async function renderAnalytics() {
               </div>`
           )
           .join('');
+
+  document.querySelectorAll('.cal-mode-btn').forEach((btn) => {
+    const isSel = btn.dataset.calMode === calendarMode;
+    btn.classList.toggle('btn-primary', isSel);
+    btn.classList.toggle('btn-secondary', !isSel);
+    btn.onclick = async () => {
+      calendarMode = btn.dataset.calMode;
+      await renderAnalytics();
+    };
+  });
+
+  const calEl = document.getElementById('analytics-calendar');
+  calEl.innerHTML = renderGoalCalendar(allMeals, settings.goals, calendarMode);
+  calEl.querySelectorAll('[data-cal-date]').forEach((cell) => {
+    cell.addEventListener('click', async () => {
+      currentDateKey = cell.dataset.calDate;
+      await switchView('diary');
+    });
+  });
 }
 
 /* ---------------- SETTINGS & BACKUP ---------------- */

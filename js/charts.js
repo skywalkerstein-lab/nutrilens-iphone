@@ -173,3 +173,144 @@ export function renderMealDistributionBars(mealTotals) {
     })
     .join('');
 }
+
+export function computeDayGoalScore(dayTotals, goals) {
+  if (!dayTotals || dayTotals.count === 0) return null;
+  const calGoal = Math.max(1, goals.calories || 2200);
+  const pGoal = Math.max(1, goals.protein || 130);
+  const fGoal = Math.max(1, goals.fiber || 30);
+
+  // Calorie proximity: 1.0 at 100%, drops off smoothly if far below or far above
+  const calRatio = dayTotals.calories / calGoal;
+  const calScore = Math.max(0, 1 - Math.abs(1 - calRatio) * 1.35);
+  const protScore = Math.min(1, dayTotals.protein / pGoal);
+  const fibScore = Math.min(1, dayTotals.fiber / fGoal);
+
+  return Math.round((calScore * 0.5 + protScore * 0.35 + fibScore * 0.15) * 100);
+}
+
+export function goalScoreToColor(score) {
+  if (score === null || score === undefined) return null;
+  if (score >= 85) return { bg: '#15803d', fg: '#ffffff' }; // Deep green
+  if (score >= 70) return { bg: '#22c55e', fg: '#052e16' }; // Green
+  if (score >= 52) return { bg: '#84cc16', fg: '#1a2e05' }; // Lime
+  if (score >= 35) return { bg: '#eab308', fg: '#422006' }; // Amber
+  if (score >= 18) return { bg: '#f97316', fg: '#ffffff' }; // Orange
+  return { bg: '#dc2626', fg: '#ffffff' }; // Red
+}
+
+function toDateKeyLocal(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function renderGoalCalendar(allMeals, goals, mode = 'month') {
+  const byDate = {};
+  for (const m of allMeals) {
+    if (!m.dateKey) continue;
+    if (!byDate[m.dateKey]) {
+      byDate[m.dateKey] = { count: 0, calories: 0, protein: 0, fiber: 0 };
+    }
+    const n = m.nutrients || {};
+    byDate[m.dateKey].count += 1;
+    byDate[m.dateKey].calories += Number(n.calories || 0);
+    byDate[m.dateKey].protein += Number(n.protein || 0);
+    byDate[m.dateKey].fiber += Number(n.fiber || 0);
+  }
+
+  const now = new Date();
+  let gridHtml = '';
+
+  if (mode === 'week') {
+    const dayOfWeek = (now.getDay() + 6) % 7; // 0 = Mo
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+    const names = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const heads = names.map((n) => `<div class="cal-weekday-head">${n}</div>`).join('');
+    const cells = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const dk = toDateKeyLocal(d);
+      const score = computeDayGoalScore(byDate[dk], goals);
+      const col = goalScoreToColor(score);
+      if (!col) {
+        return `<div class="cal-cell no-data" data-cal-date="${dk}">
+          <span class="cal-day">${d.getDate()}.${d.getMonth() + 1}</span>
+          <span class="cal-sub">k.E.</span>
+        </div>`;
+      }
+      return `<div class="cal-cell" data-cal-date="${dk}" style="background:${col.bg}; color:${col.fg}; border-color:transparent;">
+        <span class="cal-day">${d.getDate()}.${d.getMonth() + 1}</span>
+        <span class="cal-sub">${score}%</span>
+      </div>`;
+    }).join('');
+    gridHtml = `<div class="cal-grid-week">${heads}${cells}</div>`;
+  } else if (mode === 'month') {
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const names = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const heads = names.map((n) => `<div class="cal-weekday-head">${n}</div>`).join('');
+    const pads = Array.from({ length: startOffset }, () => `<div class="cal-cell empty-pad"></div>`).join('');
+    const days = Array.from({ length: daysInMonth }, (_, idx) => {
+      const dayNum = idx + 1;
+      const dk = toDateKeyLocal(new Date(year, month, dayNum));
+      const score = computeDayGoalScore(byDate[dk], goals);
+      const col = goalScoreToColor(score);
+      if (!col) {
+        return `<div class="cal-cell no-data" data-cal-date="${dk}">
+          <span class="cal-day">${dayNum}</span>
+          <span class="cal-sub">k.E.</span>
+        </div>`;
+      }
+      return `<div class="cal-cell" data-cal-date="${dk}" style="background:${col.bg}; color:${col.fg}; border-color:transparent;">
+        <span class="cal-day">${dayNum}</span>
+        <span class="cal-sub">${score}%</span>
+      </div>`;
+    }).join('');
+    const monthTitle = now.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+    gridHtml = `<div class="small text-dim" style="margin-bottom:8px; font-weight:600;">${monthTitle}</div>
+      <div class="cal-grid-month">${heads}${pads}${days}</div>`;
+  } else {
+    const year = now.getFullYear();
+    const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const monthsHtml = monthNames
+      .map((mName, mIdx) => {
+        const daysInM = new Date(year, mIdx + 1, 0).getDate();
+        const dots = Array.from({ length: daysInM }, (_, i) => {
+          const dk = toDateKeyLocal(new Date(year, mIdx, i + 1));
+          const score = computeDayGoalScore(byDate[dk], goals);
+          const col = goalScoreToColor(score);
+          if (!col) {
+            return `<div class="cal-year-dot" title="${dk}: Keine Einträge">–</div>`;
+          }
+          return `<div class="cal-year-dot" style="background:${col.bg};" title="${dk}: ${score}% Zielerfüllung"></div>`;
+        }).join('');
+        return `<div class="cal-year-month-box">
+          <div class="cal-year-month-title">${mName} ${year}</div>
+          <div class="cal-year-dots">${dots}</div>
+        </div>`;
+      })
+      .join('');
+    gridHtml = `<div class="cal-year-months">${monthsHtml}</div>`;
+  }
+
+  return `
+    ${gridHtml}
+    <div class="cal-legend">
+      <span>k.E. / – = Keine Einträge</span>
+      <div class="cal-legend-swatches">
+        <span>Wenig</span>
+        <span class="cal-swatch" style="background:#dc2626"></span>
+        <span class="cal-swatch" style="background:#f97316"></span>
+        <span class="cal-swatch" style="background:#eab308"></span>
+        <span class="cal-swatch" style="background:#84cc16"></span>
+        <span class="cal-swatch" style="background:#22c55e"></span>
+        <span class="cal-swatch" style="background:#15803d"></span>
+        <span>Ziel erreicht</span>
+      </div>
+    </div>
+  `;
+}

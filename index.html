@@ -10,7 +10,7 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=16" />
+  <link rel="stylesheet" href="./css/styles.css?v=17" />
 </head>
 <body>
   <header class="app-header">
@@ -142,9 +142,21 @@
 
       <div class="card">
         <div class="card-title-row">
-          <h2 class="card-title">Muster & häufigste Gerichte</h2>
+          <h2 class="card-title">Muster &amp; häufigste Gerichte</h2>
         </div>
         <div id="analytics-patterns"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Ziel-Kalender</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm btn-secondary cal-mode-btn" data-cal-mode="week">Woche</button>
+            <button type="button" class="btn btn-sm btn-primary cal-mode-btn" data-cal-mode="month">Monat</button>
+            <button type="button" class="btn btn-sm btn-secondary cal-mode-btn" data-cal-mode="year">Jahr</button>
+          </div>
+        </div>
+        <div id="analytics-calendar"></div>
       </div>
     </section>
 
@@ -565,12 +577,50 @@
     </div>
   </div>
 
+  <!-- SHEET: VORSCHLAG EINTRAGEN (MENGE / KI-FOTO) -->
+  <div id="sheet-log-suggested" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="sug-sheet-title" class="sheet-title">Mahlzeit eintragen</h2>
+        <button class="icon-btn" id="btn-close-suggested" aria-label="Schließen">✕</button>
+      </div>
+      <p class="small text-dim" style="margin-top:0;">
+        Mache ein Foto von deiner zubereiteten Portion für die exakte KI-Auswertung oder passe die Menge in Gramm manuell an.
+      </p>
+      <button type="button" id="btn-sug-photo-scan" class="btn btn-primary" style="width:100%; margin-bottom:14px;">
+        KI-Foto meiner Portion scannen
+      </button>
+
+      <div class="form-group">
+        <label class="form-label" for="sug-weight-input">Oder Menge manuell eingeben (Gramm)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="sug-weight-input" class="input" type="number" inputmode="numeric" />
+          <span class="text-dim" style="font-weight:600;">g</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn btn-secondary btn-sm sug-pct-btn" data-pct="0.5">50%</button>
+        <button type="button" class="btn btn-secondary btn-sm sug-pct-btn" data-pct="0.75">75%</button>
+        <button type="button" class="btn btn-secondary btn-sm sug-pct-btn" data-pct="1">100%</button>
+        <button type="button" class="btn btn-secondary btn-sm sug-pct-btn" data-pct="1.25">125%</button>
+        <button type="button" class="btn btn-secondary btn-sm sug-pct-btn" data-pct="1.5">150%</button>
+      </div>
+
+      <div id="sug-nutrients-preview" class="nutrient-grid" style="margin-bottom:14px;"></div>
+      <button type="button" id="btn-sug-confirm" class="btn btn-primary" style="width:100%;">
+        Mit dieser Menge eintragen
+      </button>
+    </div>
+  </div>
+
   <!-- UNDO TOAST -->
   <div id="toast" class="toast">
     <span id="toast-msg">Eintrag gelöscht</span>
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=16"></script>
+  <script type="module" src="./js/app.js?v=17"></script>
 </body>
 </html>

@@ -444,6 +444,132 @@ button, input, select, textarea {
   background: linear-gradient(90deg, var(--fiber), #10b981);
 }
 
+/* Goal Fulfillment Calendar */
+.cal-grid-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.cal-grid-month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal-weekday-head {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding-bottom: 2px;
+}
+
+.cal-cell {
+  border-radius: 10px;
+  padding: 6px 2px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11.5px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.cal-cell:active {
+  transform: scale(0.95);
+}
+
+.cal-cell.empty-pad {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.cal-cell.no-data {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.cal-cell .cal-day {
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cal-cell .cal-sub {
+  font-size: 9.5px;
+  opacity: 0.9;
+  line-height: 1;
+}
+
+.cal-year-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 380px) {
+  .cal-year-months {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cal-year-month-box {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.cal-year-month-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--text-dim);
+}
+
+.cal-year-dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-year-dot {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  font-size: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  background: var(--surface-3);
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+  flex-wrap: wrap;
+}
+
+.cal-legend-swatches {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
 .btn {
   border: none;
   border-radius: 12px;
