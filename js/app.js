@@ -989,9 +989,12 @@ function loadSettingsForm() {
 
   document.getElementById('profile-avatar-preview').src = prof.avatarDataUrl || './icons/apple-touch-icon.png';
   document.getElementById('profile-name').value = prof.name || '';
+  document.getElementById('profile-gender').value = prof.gender || 'male';
   document.getElementById('profile-age').value = prof.age || '';
   document.getElementById('profile-height').value = prof.height || '';
   document.getElementById('profile-weight').value = prof.weight || '';
+  document.getElementById('profile-activity').value = prof.activity || '1.55';
+  document.getElementById('profile-goal-type').value = prof.goalType || 'maintain';
 
   document.getElementById('input-api-key').value = s.apiKey || '';
   document.getElementById('select-model').value = s.model || 'gemini-helium';
@@ -1006,6 +1009,35 @@ function loadSettingsForm() {
   document.getElementById('input-app-name').value = b.appName || 'NutriLens';
   document.getElementById('input-accent-color').value = b.accentColor || '#10b981';
   document.getElementById('custom-icon-preview').src = draftCustomIconDataUrl || './icons/apple-touch-icon.png';
+}
+
+function calculateGoalsFromProfile({ gender, age, heightCm, weightKg, activity, goalType }) {
+  const w = Number(weightKg);
+  const h = Number(heightCm);
+  const a = Number(age);
+  if (!w || !h || !a || w <= 0 || h <= 0 || a <= 0) return null;
+
+  // Mifflin-St Jeor BMR
+  const bmr = gender === 'female' ? 10 * w + 6.25 * h - 5 * a - 161 : 10 * w + 6.25 * h - 5 * a + 5;
+  const tdee = bmr * (Number(activity) || 1.55);
+
+  const presets = {
+    fat_loss: { delta: -450, pPerKg: 2.0, fPerKg: 0.8 },
+    recomp: { delta: -200, pPerKg: 2.1, fPerKg: 0.85 },
+    maintain: { delta: 0, pPerKg: 1.6, fPerKg: 0.9 },
+    lean_bulk: { delta: 300, pPerKg: 2.0, fPerKg: 0.9 },
+    bulk: { delta: 500, pPerKg: 2.0, fPerKg: 1.0 }
+  };
+  const cfg = presets[goalType] || presets.maintain;
+  const calories = Math.max(1200, Math.round((tdee + cfg.delta) / 10) * 10);
+  const protein = Math.round(w * cfg.pPerKg);
+  const fat = Math.round(w * cfg.fPerKg);
+  const remainingKcal = Math.max(200, calories - protein * 4 - fat * 9);
+  const carbs = Math.round(remainingKcal / 4);
+  const fiber = Math.max(20, Math.round((calories / 1000) * 14));
+  const waterMl = Math.round((w * 35) / 50) * 50;
+
+  return { calories, protein, carbs, fat, fiber, waterMl };
 }
 
 function bindSettings() {
@@ -1037,15 +1069,51 @@ function bindSettings() {
 
   document.getElementById('btn-save-profile').addEventListener('click', () => {
     const s = getSettings();
-    s.profile = {
+    const prof = {
       ...(s.profile || {}),
       name: document.getElementById('profile-name').value.trim(),
+      gender: document.getElementById('profile-gender').value,
       age: document.getElementById('profile-age').value.trim(),
       height: document.getElementById('profile-height').value.trim(),
-      weight: document.getElementById('profile-weight').value.trim()
+      weight: document.getElementById('profile-weight').value.trim(),
+      activity: document.getElementById('profile-activity').value,
+      goalType: document.getElementById('profile-goal-type').value
     };
-    saveSettings(s);
-    showToast('Persönliche Daten gespeichert');
+    s.profile = prof;
+
+    const computed = calculateGoalsFromProfile({
+      gender: prof.gender,
+      age: prof.age,
+      heightCm: prof.height,
+      weightKg: prof.weight,
+      activity: prof.activity,
+      goalType: prof.goalType
+    });
+
+    if (computed) {
+      s.goals = { ...s.goals, ...computed };
+      document.getElementById('goal-calories').value = computed.calories;
+      document.getElementById('goal-protein').value = computed.protein;
+      document.getElementById('goal-carbs').value = computed.carbs;
+      document.getElementById('goal-fat').value = computed.fat;
+      document.getElementById('goal-fiber').value = computed.fiber;
+      document.getElementById('goal-water').value = computed.waterMl;
+      saveSettings(s);
+      showToast(`Profil gespeichert & Ziele berechnet (${computed.calories} kcal, ${computed.protein} g Eiweiß)`);
+    } else {
+      saveSettings(s);
+      showToast('Profil gespeichert (für automatische Zielberechnung bitte Alter, Größe & Gewicht ausfüllen)');
+    }
+  });
+
+  document.getElementById('btn-copy-app-url').addEventListener('click', async () => {
+    const url = window.location.origin + window.location.pathname;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('App-URL kopiert! Jetzt bei PWABuilder einfügen.');
+    } catch {
+      showToast(url);
+    }
   });
 
   document.getElementById('btn-save-api').addEventListener('click', () => {

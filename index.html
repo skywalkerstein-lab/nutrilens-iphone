@@ -10,7 +10,7 @@
   <title>NutriLens — KI Ernährungstagebuch</title>
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/styles.css?v=10" />
+  <link rel="stylesheet" href="./css/styles.css?v=11" />
 </head>
 <body>
   <header class="app-header">
@@ -141,6 +141,13 @@
               <input id="profile-name" class="input" type="text" placeholder="Dein Name" />
             </div>
             <div class="form-group">
+              <label class="form-label" for="profile-gender">Geschlecht</label>
+              <select id="profile-gender" class="select">
+                <option value="male">Männlich</option>
+                <option value="female">Weiblich</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label class="form-label" for="profile-age">Alter</label>
               <input id="profile-age" class="input" type="number" inputmode="numeric" placeholder="25" />
             </div>
@@ -152,8 +159,30 @@
               <label class="form-label" for="profile-weight">Gewicht (kg)</label>
               <input id="profile-weight" class="input" type="number" step="0.1" inputmode="decimal" placeholder="72" />
             </div>
+            <div class="form-group">
+              <label class="form-label" for="profile-activity">Aktivität</label>
+              <select id="profile-activity" class="select">
+                <option value="1.2">Wenig (Büro)</option>
+                <option value="1.375">Leicht (1–2× Sport)</option>
+                <option value="1.55">Moderat (3–4× Sport)</option>
+                <option value="1.725">Sehr aktiv (5–6× Sport)</option>
+                <option value="1.9">Extrem aktiv</option>
+              </select>
+            </div>
           </div>
-          <button id="btn-save-profile" class="btn btn-primary" style="width:100%;">Persönliche Daten speichern</button>
+          <div class="form-group">
+            <label class="form-label" for="profile-goal-type">Was möchtest du erreichen?</label>
+            <select id="profile-goal-type" class="select">
+              <option value="maintain">⚖️ Gewicht halten &amp; gesund ernähren</option>
+              <option value="fat_loss">🔥 Fettabbau / Abnehmen (−450 kcal)</option>
+              <option value="recomp">✨ Body Recomp (Fett weg &amp; Muskeln halten)</option>
+              <option value="lean_bulk">💪 Sauberer Muskelaufbau (+300 kcal)</option>
+              <option value="bulk">🏋️ Starker Muskelaufbau (+500 kcal)</option>
+            </select>
+          </div>
+          <button id="btn-save-profile" class="btn btn-primary" style="width:100%;">
+            Daten speichern &amp; Nährwertziele berechnen
+          </button>
         </div>
 
         <div class="card">
@@ -284,6 +313,22 @@
             <li>Wähle <strong>„Zum Home-Bildschirm“</strong> und tippe auf <strong>Hinzufügen</strong>.</li>
             <li>Danach läuft NutriLens im Vollbild wie eine native iPhone-App — inklusive Kamera-Zugriff und lokalem Speicher.</li>
           </ol>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:10px;">🤖 Auf Android installieren (App / APK)</h2>
+          <p class="small text-dim" style="margin-top:0;">
+            <strong>Direkt als App:</strong> Öffne diese Seite auf Android in <strong>Chrome</strong> → Menü (⋮) → <strong>„App installieren“</strong>.
+          </p>
+          <p class="small text-dim">
+            <strong>Als echte .apk-Datei herunterladen:</strong> Kopiere die App-URL und erstelle über PWABuilder per Klick eine signierte Android-APK:
+          </p>
+          <div class="grid-2">
+            <button type="button" id="btn-copy-app-url" class="btn btn-secondary btn-sm">📋 App-URL kopieren</button>
+            <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">
+              📦 APK erstellen
+            </a>
+          </div>
         </div>
 
         <div class="card">
@@ -490,6 +535,6 @@
     <button id="toast-action" class="btn btn-sm btn-primary hidden">Rückgängig</button>
   </div>
 
-  <script type="module" src="./js/app.js?v=10"></script>
+  <script type="module" src="./js/app.js?v=11"></script>
 </body>
 </html>
