@@ -903,6 +903,7 @@ function applySavedBranding() {
 
   document.body.classList.toggle('ui-rich', uiStyle === 'rich');
   document.body.classList.toggle('ui-glass', uiStyle === 'glass');
+  document.body.classList.toggle('ui-clear-glass', uiStyle === 'clear_glass');
   document.body.classList.toggle('ui-yazio', uiStyle === 'yazio');
   document.documentElement.style.setProperty('--accent', accent);
   const brandSpan = document.querySelector('.brand span');
@@ -914,7 +915,13 @@ function applySavedBranding() {
   if (themeMeta) {
     themeMeta.setAttribute(
       'content',
-      uiStyle === 'yazio' ? '#00c48c' : uiStyle === 'glass' ? '#1b1540' : accent
+      uiStyle === 'yazio'
+        ? '#00c48c'
+        : uiStyle === 'glass'
+          ? '#dff0ff'
+          : uiStyle === 'clear_glass'
+            ? '#e8edf4'
+            : accent
     );
   }
   const iconLink = document.getElementById('apple-touch-icon-link');
@@ -931,6 +938,7 @@ function applySavedBranding() {
   const styleMap = {
     rich: document.getElementById('btn-ui-rich'),
     glass: document.getElementById('btn-ui-glass'),
+    clear_glass: document.getElementById('btn-ui-clear-glass'),
     yazio: document.getElementById('btn-ui-yazio'),
     classic: document.getElementById('btn-ui-classic')
   };
@@ -1157,6 +1165,7 @@ function bindSettings() {
     const labels = {
       rich: 'Studio-Design aktiviert',
       glass: 'Liquid Glass Design aktiviert',
+      clear_glass: 'Clear Glass Design aktiviert',
       yazio: 'Frisch & Bunt Design aktiviert',
       classic: 'Klassisches Design aktiviert'
     };
@@ -1164,6 +1173,7 @@ function bindSettings() {
   };
   document.getElementById('btn-ui-rich').addEventListener('click', () => setUiStyle('rich'));
   document.getElementById('btn-ui-glass').addEventListener('click', () => setUiStyle('glass'));
+  document.getElementById('btn-ui-clear-glass').addEventListener('click', () => setUiStyle('clear_glass'));
   document.getElementById('btn-ui-yazio').addEventListener('click', () => setUiStyle('yazio'));
   document.getElementById('btn-ui-classic').addEventListener('click', () => setUiStyle('classic'));
 
